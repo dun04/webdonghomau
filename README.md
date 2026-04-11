@@ -73,5 +73,5 @@ php artisan serve
 
 ## Ghi chú
 
-- Nếu bạn đã import sẵn dữ liệu từ file webbandongho.sql, có thể gặp lỗi bảng đã tồn tại khi chạy migrate.
+- Nếu đã import sẵn dữ liệu từ file webbandongho.sql, có thể gặp lỗi bảng đã tồn tại khi chạy migrate.
 - Trong trường hợp đó, hãy kiểm tra trạng thái CSDL trước khi migrate toàn bộ.
