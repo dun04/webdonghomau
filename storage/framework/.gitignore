@@ -1,0 +1,11 @@
+config.php
+routes-v7.php
+routes-v9.php
+services.php
+packages.php
+*.key
+!cache/
+!sessions/
+!testing/
+!views/
+!.gitignore

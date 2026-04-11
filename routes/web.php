@@ -1,0 +1,49 @@
+<?php
+
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BrandController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\UserController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+Route::resource('brands', BrandController::class)->except(['show']);
+Route::post('brands/{brand}/restore', [BrandController::class, 'restore'])->name('brands.restore');
+Route::get('product/{slug}', [ProductController::class, 'show'])->name('products.show');
+
+Route::resource('products', ProductController::class)->except(['show']);
+Route::post('products/{product}/restore', [ProductController::class, 'restore'])->name('products.restore');
+
+Route::resource('categories', CategoryController::class)->except(['show']);
+Route::post('categories/{category}/restore', [CategoryController::class, 'restore'])->name('categories.restore');
+
+Route::middleware('auth')->group(function (): void {
+	Route::get('cart', [CartController::class, 'index'])->name('cart.index');
+	Route::get('checkout', [CartController::class, 'checkout'])->name('cart.checkout');
+	Route::post('checkout', [CartController::class, 'placeOrder'])->name('cart.place-order');
+	Route::post('cart', [CartController::class, 'update'])->name('cart.update');
+	Route::post('product/{slug}', [CartController::class, 'add'])->name('cart.add');
+	Route::get('profile', [UserController::class, 'profile'])->name('profile');
+	Route::put('profile', [UserController::class, 'updateProfile'])->name('profile.update');
+
+	Route::resource('orders', OrderController::class)->except(['destroy']);
+	Route::post('orders/{order}/items/{item}/review', [OrderController::class, 'submitReview'])->name('orders.items.review');
+	Route::get('reviews', [ReviewController::class, 'index'])->name('reviews.index');
+	Route::delete('reviews/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
+	Route::resource('users', UserController::class)->only(['index', 'edit', 'update', 'destroy']);
+	Route::post('users/{user}/restore', [UserController::class, 'restore'])->name('users.restore');
+	Route::post('logout', [AuthController::class, 'logout'])->name('logout');
+});
+
+Route::middleware('guest')->group(function (): void {
+	Route::get('login', [AuthController::class, 'showLogin'])->name('login');
+	Route::post('login', [AuthController::class, 'login'])->name('login.perform');
+	Route::get('register', [AuthController::class, 'showRegister'])->name('register');
+	Route::post('register', [AuthController::class, 'register'])->name('register.perform');
+});
