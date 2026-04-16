@@ -11,6 +11,23 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
+
+Route::get('storage/{path}', function (string $path) {
+	$normalizedPath = ltrim(str_replace('\\', '/', $path), '/');
+
+	if ($normalizedPath === '' || str_contains($normalizedPath, '..')) {
+		abort(404);
+	}
+
+	$disk = Storage::disk('public');
+
+	if (! $disk->exists($normalizedPath)) {
+		abort(404);
+	}
+
+	return response()->file($disk->path($normalizedPath));
+})->where('path', '.*')->name('storage.fallback');
 
 Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
