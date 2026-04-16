@@ -197,6 +197,27 @@ Lưu ý thêm cho tính năng xuất báo cáo Excel:
 - Đặt file mẫu tại `storage/app/templates/File mẫu excel xuất dữ liệu.xlsx`.
 - Nếu không có file mẫu, route export sẽ báo lỗi.
 
+### 4) Chuyển dự án sang máy khác (không lỗi mất ảnh)
+
+- Ảnh upload được lưu tại `storage/app/public/products` và `storage/app/public/brands`.
+- Dự án đã có route fallback `/storage/{path}` nên vẫn đọc ảnh từ `storage/app/public` ngay cả khi thiếu symlink `public/storage`.
+- Dù vậy, vẫn nên chạy `php artisan storage:link` sau khi copy để tối ưu cách phục vụ file tĩnh.
+
+Checklist khi sang máy mới:
+
+```bash
+composer install
+copy .env.example .env
+php artisan key:generate
+php artisan storage:link
+php artisan serve
+```
+
+Nếu dùng Git để chuyển source:
+
+- Cần commit cả ảnh trong `storage/app/public/products` và `storage/app/public/brands` (project đã mở `.gitignore` cho 2 thư mục này).
+- Nếu chỉ import SQL mà không có file ảnh tương ứng trong `storage/app/public`, DB vẫn có đường dẫn ảnh nhưng ảnh sẽ không hiển thị.
+
 ---
 
 ## Các chức năng đã triển khai
@@ -264,4 +285,3 @@ Kho mã nguồn này hướng tới:
 =======
 - Nếu đã import sẵn dữ liệu từ file webbandongho.sql, có thể gặp lỗi bảng đã tồn tại khi chạy migrate.
 - Trong trường hợp đó, hãy kiểm tra trạng thái CSDL trước khi migrate toàn bộ.
->>>>>>> 12ce5f9aeedea41c6e35a0167457ab3e4b69c47b
