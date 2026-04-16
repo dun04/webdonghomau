@@ -5,8 +5,8 @@
 @endphp
 
 <div class="form-grid">
-    <x-form-input label="Name" name="name" :value="$category->name" />
-    <x-form-input label="Slug" name="slug" :value="$category->slug" />
+    <x-form-input label="Tên danh mục" name="name" :value="$category->name" />
+    <x-form-input label="Đường dẫn" name="slug" :value="$category->slug" />
     <div class="form-group">
         <label for="status">Trạng thái</label>
         <select id="status" name="status">
@@ -18,7 +18,7 @@
         @enderror
     </div>
     <div class="form-group" style="grid-column:1 / -1;">
-        <label for="description">Description</label>
+        <label for="description">Mô tả</label>
         <textarea id="description" name="description">{{ old('description', data_get($category, 'description')) }}</textarea>
         @error('description')
             <div class="alert alert-danger" style="margin-top:10px;">{{ $message }}</div>

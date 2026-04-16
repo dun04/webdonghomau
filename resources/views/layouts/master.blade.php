@@ -134,11 +134,19 @@
             justify-content: center;
         }
 
-        .pagination nav > div {
+        .pagination nav > div,
+        .pagination ul {
             display: flex;
             gap: 8px;
             align-items: center;
             flex-wrap: wrap;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .pagination li {
+            display: inline-flex;
         }
 
         .pagination a,
@@ -155,10 +163,24 @@
             font-size: 12px;
             font-weight: 700;
             background: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
         }
 
         .pagination .relative.inline-flex.items-center {
             border: 1px solid rgba(36, 87, 245, 0.25);
+        }
+
+        .pagination a:hover {
+            background: rgba(36, 87, 245, 0.1);
+        }
+
+        .pagination [aria-current="page"] > span,
+        .pagination [aria-current="page"] .relative.inline-flex.items-center {
+            background: linear-gradient(135deg, #2457f5 0%, #1d4ed8 100%);
+            color: #fff;
+            border-color: rgba(29, 78, 216, 0.92);
+            box-shadow: 0 8px 18px rgba(36, 87, 245, 0.28);
+            font-weight: 800;
         }
 
         .account-dropdown form {
@@ -190,6 +212,9 @@
     $adminReviewsHref = \Illuminate\Support\Facades\Route::has('reviews.index')
         ? route('reviews.index')
         : url('/reviews');
+    $adminReportsHref = \Illuminate\Support\Facades\Route::has('reports.index')
+        ? route('reports.index')
+        : url('/reports');
     $accountProfileHref = route('dashboard');
 
     if ($isLoggedIn && ! $isAdmin && \Illuminate\Support\Facades\Route::has('profile')) {
@@ -272,6 +297,7 @@
                                 <a href="{{ $isAdmin ? $adminUsersHref : $accountProfileHref }}">{{ $isAdmin ? 'Quản lý người dùng' : 'Trang cá nhân' }}</a>
                                 @if ($isAdmin)
                                     <a href="{{ $adminReviewsHref }}">Quản lý đánh giá</a>
+                                    <a href="{{ $adminReportsHref }}">Thống kê và báo cáo</a>
                                     <a href="{{ $accountProfileHref }}">Thông tin cá nhân</a>
                                 @endif
                                 @unless($isAdmin)

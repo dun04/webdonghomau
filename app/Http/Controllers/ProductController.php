@@ -21,6 +21,9 @@ class ProductController extends Controller
     {
         $currentUser = Auth::user();
         $isAdmin = $currentUser instanceof User && $currentUser->isAdmin();
+        $selectedBrand = null;
+        $selectedCategory = null;
+        $applyFilter = $request->boolean('apply_filter');
 
         $query = Product::with(['category', 'brand', 'orderItems'])
             ->withCount('orderItems')
@@ -55,6 +58,40 @@ class ProductController extends Controller
             $query->where('status', $request->string('status'));
         }
 
+        if ($applyFilter && $request->filled('brand')) {
+            $brandSlug = trim((string) $request->input('brand'));
+            $brandQuery = Brand::query();
+
+            if (! $isAdmin) {
+                $brandQuery->published();
+            }
+
+            $selectedBrand = $brandQuery->where('slug', $brandSlug)->first();
+
+            if ($selectedBrand) {
+                $query->where('brand_id', $selectedBrand->id);
+            } else {
+                $query->whereRaw('1 = 0');
+            }
+        }
+
+        if ($applyFilter && $request->filled('category')) {
+            $categorySlug = trim((string) $request->input('category'));
+            $categoryQuery = Category::query();
+
+            if (! $isAdmin) {
+                $categoryQuery->published();
+            }
+
+            $selectedCategory = $categoryQuery->where('slug', $categorySlug)->first();
+
+            if ($selectedCategory) {
+                $query->where('category_id', $selectedCategory->id);
+            } else {
+                $query->whereRaw('1 = 0');
+            }
+        }
+
         if ($request->filled('price_min') || $request->filled('price_max')) {
             $query->priceBetween(
                 $request->input('price_min'),
@@ -81,6 +118,8 @@ class ProductController extends Controller
             'products' => $products,
             'categories' => Category::orderBy('name')->get(),
             'brands' => Brand::orderBy('name')->get(),
+            'selected_brand' => $selectedBrand,
+            'selected_category' => $selectedCategory,
         ]);
     }
 

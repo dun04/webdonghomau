@@ -88,11 +88,13 @@ class DashboardController extends Controller
             ->take(self::HOME_HIGHLIGHT_LIMIT)
             ->get()
             ->map(fn (Brand $brand): array => [
+                'slug' => (string) $brand->slug,
                 'name' => (string) $brand->name,
                 'country' => (string) ($brand->country ?: 'Đang cập nhật'),
                 'line' => (string) ($brand->line ?: 'Watch Collection'),
                 'note' => (string) ($brand->note ?: 'Thông tin thương hiệu đang được cập nhật.'),
                 'sold_quantity' => (int) ($brand->sold_quantity ?? 0),
+                'image' => (string) $brand->image_url,
             ])
             ->values()
             ->all();

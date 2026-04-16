@@ -4,29 +4,61 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\CategoryRequest;
 use App\Models\Category;
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class CategoryController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         $currentUser = Auth::user();
         $isAdmin = $currentUser instanceof User && $currentUser->isAdmin();
 
         $query = Category::withCount('products')->latest();
+        $selectedCategory = null;
+        $products = null;
 
-        if ($isAdmin && request()->boolean('trashed')) {
+        if ($isAdmin && $request->boolean('trashed')) {
             $query->withTrashed()->onlyTrashed();
         } elseif (! $isAdmin) {
             $query->where('status', 'published');
+
+            $applyFilter = $request->boolean('apply_filter');
+
+            if ($applyFilter && $request->filled('category')) {
+                $selectedCategory = Category::query()
+                    ->published()
+                    ->where('slug', trim((string) $request->input('category')))
+                    ->first();
+            }
+
+            $productQuery = Product::query()
+                ->with(['category', 'brand'])
+                ->withCount('reviews')
+                ->withAvg('reviews as avg_rating', 'rating')
+                ->where('status', 'published')
+                ->latest();
+
+            if ($selectedCategory) {
+                $productQuery->where('category_id', $selectedCategory->id);
+            } elseif ($applyFilter && $request->filled('category')) {
+                $productQuery->whereRaw('1 = 0');
+            }
+
+            $products = $productQuery
+                ->paginate(6, ['*'], 'product_page')
+                ->withQueryString();
         }
 
         return view('categories.index', [
             'is_admin' => $isAdmin,
             'categories' => $query->paginate(6)->withQueryString(),
+            'products' => $products,
+            'selected_category' => $selectedCategory,
         ]);
     }
 

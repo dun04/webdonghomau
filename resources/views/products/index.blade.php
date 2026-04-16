@@ -2,10 +2,21 @@
 
 @php
     $isAdmin = (bool) ($is_admin ?? false);
+    $selectedBrand = $selected_brand ?? null;
+    $selectedCategory = $selected_category ?? null;
+    $userSubtitle = 'Danh sách đồng hồ hiện có trong cửa hàng';
+
+    if ($selectedBrand && $selectedCategory) {
+        $userSubtitle = 'Sản phẩm thương hiệu ' . $selectedBrand->name . ' trong danh mục ' . $selectedCategory->name;
+    } elseif ($selectedBrand) {
+        $userSubtitle = 'Sản phẩm thuộc thương hiệu ' . $selectedBrand->name;
+    } elseif ($selectedCategory) {
+        $userSubtitle = 'Sản phẩm thuộc danh mục ' . $selectedCategory->name;
+    }
 @endphp
 
 @section('title', $isAdmin ? 'Quản lý sản phẩm' : 'Sản phẩm')
-@section('subtitle', $isAdmin ? 'Quản lý danh sách đồng hồ' : 'Danh sách đồng hồ hiện có trong cửa hàng')
+@section('subtitle', $isAdmin ? 'Quản lý danh sách đồng hồ' : $userSubtitle)
 
 @section('header_actions')
     @if ($isAdmin)
@@ -122,78 +133,22 @@
             </x-table>
         </div>
     @else
-        <div class="products">
-            @forelse ($products as $index => $product)
-                @php
-                    $accents = ['accent-gold', 'accent-blue', 'accent-emerald', 'accent-coral'];
-                    $accent = $accents[$index % count($accents)];
-                    $normalizedStatus = strtolower(trim((string) $product->status));
-                    $statusTranslations = [
-                        'draft' => 'Bản nháp',
-                        'pending' => 'Chờ xử lý',
-                        'processing' => 'Đang xử lý',
-                        'completed' => 'Hoàn thành',
-                        'cancelled' => 'Đã hủy',
-                        'paid' => 'Đã thanh toán',
-                        'unpaid' => 'Chưa thanh toán',
-                        'active' => 'Đang hoạt động',
-                    ];
-                    $statusLabel = (int) $product->stock <= 0
-                        ? 'Hết hàng'
-                        : (($normalizedStatus === 'published' || $normalizedStatus === '' || $normalizedStatus === 'active')
-                            ? ((int) $product->stock < 5 ? 'Sắp hết' : 'Đang bán')
-                            : ($statusTranslations[$normalizedStatus] ?? ucfirst(str_replace('_', ' ', (string) $product->status))));
-                    $productImage = trim((string) ($product->image ?? ''));
-                    $normalizedImage = str_replace('\\', '/', $productImage);
-                    $imageUrl = '';
-
-                    if ($normalizedImage !== '') {
-                        if (preg_match('/^https?:\/\//i', $normalizedImage) === 1 || str_starts_with($normalizedImage, '/')) {
-                            $imageUrl = $normalizedImage;
-                        } else {
-                            if (str_starts_with($normalizedImage, 'public/')) {
-                                $normalizedImage = substr($normalizedImage, 7);
-                            }
-
-                            if (str_starts_with($normalizedImage, 'storage/')) {
-                                $imageUrl = asset($normalizedImage);
-                            } else {
-                                $imageUrl = asset('storage/' . ltrim($normalizedImage, '/'));
-                            }
-                        }
-                    }
-
-                    $avgRating = (float) ($product->avg_rating ?? 0);
-                    $reviewsCount = (int) ($product->reviews_count ?? 0);
-                    $ratingLabel = $reviewsCount > 0
-                        ? '★ ' . number_format($avgRating, 1) . ' (' . $reviewsCount . ' đánh giá)'
-                        : 'Chưa có đánh giá';
-                @endphp
-                <a class="product-card product-link" href="{{ route('products.show', $product->slug) }}" aria-label="Xem chi tiết {{ $product->name }}">
-                    <div class="swatch {{ $accent }} {{ $product->image ? 'has-image' : '' }}">
-                        @if ($imageUrl !== '')
-                            <img class="product-thumb" src="{{ $imageUrl }}" alt="{{ $product->name }}" loading="lazy">
-                        @else
-                            <strong>⌚</strong>
-                        @endif
-                        <div class="badge">{{ $statusLabel }}</div>
-                    </div>
-                    <div class="product-body">
-                        <h4>{{ $product->name }}</h4>
-                        <p>{{ $product->brand?->name ?? 'Thương hiệu' }} - {{ $product->category?->name ?? 'Danh mục' }}.</p>
-                        <p style="margin:6px 0 0;font-size:13px;color:#415273;font-weight:700;">{{ $ratingLabel }}</p>
-                    </div>
-                    <div class="product-footer">
-                        <div class="price">{{ number_format($product->price, 0, ',', '.') }} VND</div>
-                        <div class="pill">Kho: {{ $product->stock }}</div>
-                    </div>
-                </a>
-            @empty
-                <div class="page-panel">
-                    <p class="muted-note">Không có sản phẩm phù hợp.</p>
+        @if (request()->boolean('apply_filter') && ($selectedBrand || $selectedCategory))
+            <div class="page-panel" style="margin-bottom: 12px;">
+                <p class="muted-note" style="margin-top: 0;">Đang hiển thị theo bộ lọc bạn chọn từ trang thương hiệu hoặc danh mục.</p>
+                <div class="summary-actions" style="margin-top: 10px;">
+                    @if ($selectedBrand)
+                        <span class="pill">Thương hiệu: {{ $selectedBrand->name }}</span>
+                    @endif
+                    @if ($selectedCategory)
+                        <span class="pill">Danh mục: {{ $selectedCategory->name }}</span>
+                    @endif
+                    <a class="ghost-btn" href="{{ route('products.index') }}">Xóa bộ lọc</a>
                 </div>
-            @endforelse
-        </div>
+            </div>
+        @endif
+
+        @include('products.partials.card-grid', ['products' => $products])
     @endif
 
     <div class="pagination">

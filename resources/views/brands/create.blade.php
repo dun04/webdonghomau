@@ -9,7 +9,7 @@
 
 @section('content')
     <div class="page-panel">
-        <form method="POST" action="{{ route('brands.store') }}" class="admin-form">
+        <form method="POST" action="{{ route('brands.store') }}" enctype="multipart/form-data" class="admin-form">
             @include('brands.form')
         </form>
     </div>

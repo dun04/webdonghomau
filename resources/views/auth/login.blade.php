@@ -405,8 +405,6 @@
         </section>
     </div>
 
-    @include('partials.site-footer')
-
     <script>
         document.querySelectorAll('[data-toggle-password]').forEach((button) => {
             button.addEventListener('click', () => {

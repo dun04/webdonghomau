@@ -42,7 +42,7 @@
 
         <div class="section-head" style="margin-top: 12px;">
             <div>
-                <h3>5 sản phẩm mới</h3>
+                <h3>{{ $new_products->count() }} sản phẩm mới</h3>
                 <p>Danh sách sản phẩm vừa được thêm gần đây.</p>
             </div>
         </div>
@@ -157,9 +157,21 @@
             <div class="category-grid">
                 @foreach (($brand_highlights ?? []) as $brand)
                     <div class="note-card">
+                        <div style="margin-bottom: 12px;">
+                            @if (($brand['image'] ?? '') !== '')
+                                <img src="{{ $brand['image'] }}" alt="{{ $brand['name'] }}" style="width:100%;max-width:180px;height:110px;border-radius:12px;object-fit:contain;border:1px solid rgba(36,87,245,.2);background:#fff;padding:8px;">
+                            @else
+                                <div style="width:100%;max-width:180px;height:110px;border-radius:12px;border:1px dashed rgba(36,87,245,.35);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:#2457f5;background:rgba(255,255,255,.7);">
+                                    {{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($brand['name'], 0, 1)) }}
+                                </div>
+                            @endif
+                        </div>
                         <h4>{{ $brand['name'] }} - {{ $brand['country'] }}</h4>
                         <p>{{ $brand['line'] }}. {{ $brand['note'] }}</p>
                         <p><strong>Đã bán:</strong> {{ (int) ($brand['sold_quantity'] ?? 0) }} sản phẩm</p>
+                        <div class="summary-actions" style="margin-top: 12px;">
+                            <a class="ghost-btn" href="{{ route('brands.index', ['brand' => $brand['slug'], 'apply_filter' => 1]) }}">Lọc theo thương hiệu</a>
+                        </div>
                     </div>
                 @endforeach
             </div>

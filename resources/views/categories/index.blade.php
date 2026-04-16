@@ -2,6 +2,7 @@
 
 @php
     $isAdmin = (bool) ($is_admin ?? false);
+    $selectedCategory = $selected_category ?? null;
 @endphp
 
 @section('title', $isAdmin ? 'Quản lý danh mục' : 'Danh mục')
@@ -10,6 +11,8 @@
 @section('header_actions')
     @if ($isAdmin)
         <a class="ghost-btn" href="{{ route('categories.create') }}">Thêm danh mục</a>
+    @else
+        <a class="ghost-btn" href="{{ route('categories.index') }}">Xem tất cả sản phẩm</a>
     @endif
 @endsection
 
@@ -48,13 +51,20 @@
                 @endforeach
             </x-table>
         </div>
+
+        <div class="pagination">
+            {{ $categories->links() }}
+        </div>
     @else
         <div class="category-grid">
             @forelse ($categories as $category)
                 <article class="note-card">
                     <h4>{{ $category->name }}</h4>
                     <p>{{ $category->description ?: 'Danh mục đồng hồ chính hãng đang được cập nhật.' }}</p>
-                    <p><strong>Sản phẩm:</strong> {{ $category->products_count }}</p>
+                    <p><strong>Hiện có:</strong> {{ $category->products_count }} sản phẩm</p>
+                    <div class="summary-actions" style="margin-top: 12px;">
+                        <a class="ghost-btn" href="{{ route('categories.index', ['category' => $category->slug, 'apply_filter' => 1]) }}">Lọc theo danh mục</a>
+                    </div>
                 </article>
             @empty
                 <div class="page-panel">
@@ -62,9 +72,43 @@
                 </div>
             @endforelse
         </div>
-    @endif
 
-    <div class="pagination">
-        {{ $categories->links() }}
-    </div>
+        <div class="pagination">
+            {{ $categories->links() }}
+        </div>
+
+        @if (request()->boolean('apply_filter') && $selectedCategory)
+            <div class="page-panel" style="margin-bottom: 12px;">
+                <p class="muted-note" style="margin-top: 0;">Đang hiển thị sản phẩm của danh mục bạn chọn.</p>
+                <div class="summary-actions" style="margin-top: 10px;">
+                    <span class="pill">Danh mục: {{ $selectedCategory->name }}</span>
+                    <a class="ghost-btn" href="{{ route('categories.index') }}">Xóa bộ lọc</a>
+                </div>
+            </div>
+        @endif
+
+        <div class="section-head" style="margin-top: 2px;">
+            <div>
+                <h3 style="font-size: 22px;">Sản phẩm</h3>
+                <p>
+                    @if (request()->boolean('apply_filter') && $selectedCategory)
+                        Danh sách sản phẩm theo danh mục {{ $selectedCategory->name }}.
+                    @else
+                        Hiển thị tất cả sản phẩm như trang sản phẩm.
+                    @endif
+                </p>
+            </div>
+        </div>
+
+        @if ($products)
+            @include('products.partials.card-grid', [
+                'products' => $products,
+                'emptyMessage' => 'Không có sản phẩm phù hợp với bộ lọc danh mục.',
+            ])
+
+            <div class="pagination">
+                {{ $products->links() }}
+            </div>
+        @endif
+    @endif
 @endsection

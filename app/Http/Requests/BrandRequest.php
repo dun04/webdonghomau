@@ -20,6 +20,7 @@ class BrandRequest extends FormRequest
             'country' => ['nullable', 'string', 'max:255'],
             'line' => ['nullable', 'string', 'max:255'],
             'note' => ['nullable', 'string'],
+            'image' => ['nullable', 'image', 'max:2048'],
             'status' => ['required', Rule::in(['draft', 'published'])],
         ];
     }

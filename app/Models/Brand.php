@@ -17,6 +17,7 @@ class Brand extends Model
         'country',
         'line',
         'note',
+        'image',
         'status',
     ];
 
@@ -47,5 +48,35 @@ class Brand extends Model
     public function scopePublished($query)
     {
         return $query->where('status', 'published');
+    }
+
+    public function getImageUrlAttribute(): string
+    {
+        return static::resolveImagePath($this->image);
+    }
+
+    public static function resolveImagePath(?string $image): string
+    {
+        $imagePath = trim((string) $image);
+
+        if ($imagePath === '') {
+            return '';
+        }
+
+        $normalizedPath = str_replace('\\', '/', $imagePath);
+
+        if (preg_match('/^https?:\/\//i', $normalizedPath) === 1 || str_starts_with($normalizedPath, '/')) {
+            return $normalizedPath;
+        }
+
+        if (str_starts_with($normalizedPath, 'public/')) {
+            $normalizedPath = substr($normalizedPath, 7);
+        }
+
+        if (str_starts_with($normalizedPath, 'storage/')) {
+            return '/' . ltrim($normalizedPath, '/');
+        }
+
+        return '/storage/' . ltrim($normalizedPath, '/');
     }
 }

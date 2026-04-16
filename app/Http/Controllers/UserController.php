@@ -35,6 +35,7 @@ class UserController extends Controller
             'shipping_ward' => ['nullable', 'string', 'max:255'],
             'shipping_street' => ['nullable', 'string', 'max:255'],
             'shipping_note' => ['nullable', 'string', 'max:500'],
+            'current_password' => ['nullable', 'required_with:password', 'current_password'],
             'password' => ['nullable', 'string', 'min:6', 'confirmed'],
         ]);
 
@@ -107,8 +108,12 @@ class UserController extends Controller
 
         abort_if($user->trashed(), 404);
 
+        $currentUser = Auth::user();
+        $isSelfEdit = $currentUser instanceof User && $currentUser->is($user);
+
         return view('users.edit', [
             'managed_user' => $user,
+            'is_self_edit' => $isSelfEdit,
         ]);
     }
 
@@ -128,8 +133,15 @@ class UserController extends Controller
         ]);
 
         $currentUser = Auth::user();
+        $isSelfEdit = $currentUser instanceof User && $currentUser->is($user);
 
-        if ($currentUser instanceof User && $currentUser->is($user) && $data['role'] !== 'admin') {
+        if ($isSelfEdit && ! empty($data['password'])) {
+            $request->validate([
+                'current_password' => ['required', 'current_password'],
+            ]);
+        }
+
+        if ($isSelfEdit && $data['role'] !== 'admin') {
             return back()->withErrors([
                 'role' => 'Không thể tự chuyển tài khoản hiện tại thành người dùng thường.',
             ])->withInput();
@@ -148,6 +160,12 @@ class UserController extends Controller
         }
 
         $user->update($payload);
+
+        if ($isSelfEdit) {
+            return redirect()
+                ->route('users.edit', $user)
+                ->with('success', 'Đã cập nhật thông tin cá nhân.');
+        }
 
         return redirect()->route('users.index')->with('success', 'Đã cập nhật người dùng.');
     }

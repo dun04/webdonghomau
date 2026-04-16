@@ -7,6 +7,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -38,6 +39,8 @@ Route::middleware('auth')->group(function (): void {
 	Route::delete('reviews/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
 	Route::resource('users', UserController::class)->only(['index', 'edit', 'update', 'destroy']);
 	Route::post('users/{user}/restore', [UserController::class, 'restore'])->name('users.restore');
+	Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+	Route::get('reports/export', [ReportController::class, 'export'])->name('reports.export');
 	Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 });
 

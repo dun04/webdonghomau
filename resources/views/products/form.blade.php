@@ -7,13 +7,13 @@
 @endphp
 
 <div class="form-grid">
-    <x-form-input label="Name" name="name" :value="$product->name" />
-    <x-form-input label="Slug" name="slug" :value="$product->slug" />
-    <x-form-input label="SKU" name="sku" :value="$product->sku" />
-    <x-form-input label="Price" name="price" type="number" :value="$product->price" />
-    <x-form-input label="Stock" name="stock" type="number" :value="$product->stock" />
+    <x-form-input label="Tên sản phẩm" name="name" :value="$product->name" />
+    <x-form-input label="Đường dẫn" name="slug" :value="$product->slug" />
+    <x-form-input label="Mã SKU" name="sku" :value="$product->sku" />
+    <x-form-input label="Giá" name="price" type="number" :value="$product->price" />
+    <x-form-input label="Tồn kho" name="stock" type="number" :value="$product->stock" />
     <div class="form-group">
-        <label for="category_id">Category</label>
+        <label for="category_id">Danh mục</label>
         <select id="category_id" name="category_id">
             @foreach ($categories as $category)
                 <option value="{{ $category->id }}" @selected($selectedCategoryId == $category->id)>{{ $category->name }}</option>
@@ -46,14 +46,14 @@
         @enderror
     </div>
     <div class="form-group">
-        <label for="image">Image</label>
+        <label for="image">Hình ảnh</label>
         <input id="image" name="image" type="file">
         @error('image')
             <div class="alert alert-danger" style="margin-top:10px;">{{ $message }}</div>
         @enderror
     </div>
     <div class="form-group" style="grid-column:1 / -1;">
-        <label for="description">Description</label>
+        <label for="description">Mô tả</label>
         <textarea id="description" name="description">{{ old('description', data_get($product, 'description')) }}</textarea>
         @error('description')
             <div class="alert alert-danger" style="margin-top:10px;">{{ $message }}</div>
