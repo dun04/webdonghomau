@@ -260,3 +260,8 @@ Kho mã nguồn này hướng tới:
 - Làm nền tảng mở rộng cho các đề tài thương mại điện tử
 
 
+<<<<<<< HEAD
+=======
+- Nếu đã import sẵn dữ liệu từ file webbandongho.sql, có thể gặp lỗi bảng đã tồn tại khi chạy migrate.
+- Trong trường hợp đó, hãy kiểm tra trạng thái CSDL trước khi migrate toàn bộ.
+>>>>>>> 12ce5f9aeedea41c6e35a0167457ab3e4b69c47b
