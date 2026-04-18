@@ -5,8 +5,10 @@
             --text: #152033;
             --muted: #66758f;
             --line: rgba(21, 32, 51, 0.10);
-            --primary: #2457f5;
-            --primary-strong: #1238b7;
+            --primary: #d4a63f;
+            --primary-strong: #9a6700;
+            --silver: #c4ccd7;
+            --silver-strong: #8e98a6;
             --gold: #d4a63f;
             --shadow: 0 26px 70px rgba(15, 23, 42, 0.12);
         }
@@ -28,9 +30,9 @@
             font-family: 'Manrope', sans-serif;
             color: var(--text);
             background:
-                radial-gradient(circle at 15% 12%, rgba(36, 87, 245, 0.15), transparent 22%),
-                radial-gradient(circle at 84% 4%, rgba(212, 166, 63, 0.16), transparent 20%),
-                radial-gradient(circle at 84% 84%, rgba(14, 165, 233, 0.10), transparent 18%),
+                radial-gradient(circle at 15% 12%, rgba(212, 166, 63, 0.18), transparent 22%),
+                radial-gradient(circle at 84% 4%, rgba(196, 204, 215, 0.34), transparent 20%),
+                radial-gradient(circle at 84% 84%, rgba(212, 166, 63, 0.10), transparent 18%),
                 linear-gradient(180deg, #f9fbff 0%, #eef3fa 42%, #e7eef8 100%);
         }
 
@@ -101,8 +103,8 @@
             font-size: 11px;
             font-weight: 700;
             letter-spacing: 0.02em;
-            background: linear-gradient(145deg, #2457f5, #1238b7);
-            box-shadow: 0 16px 30px rgba(36, 87, 245, 0.28);
+            background: linear-gradient(145deg, #d4a63f, #9a6700);
+            box-shadow: 0 16px 30px rgba(212, 166, 63, 0.30);
             flex: none;
         }
 
@@ -218,7 +220,7 @@
         .nav-links a.is-active {
             color: var(--primary-strong);
             background: transparent;
-            border-bottom-color: rgba(36, 87, 245, 0.72);
+            border-bottom-color: rgba(212, 166, 63, 0.72);
         }
 
         .nav-actions {
@@ -249,7 +251,7 @@
         .guest-auth-links a:hover,
         .guest-auth-links a.is-active {
             color: var(--primary-strong);
-            border-bottom-color: rgba(36, 87, 245, 0.72);
+            border-bottom-color: rgba(212, 166, 63, 0.72);
         }
 
         .nav-icon-link {
@@ -272,8 +274,8 @@
 
         .nav-icon-link:hover,
         .avatar-link:hover {
-            background: rgba(36, 87, 245, 0.10);
-            color: #2457f5;
+            background: rgba(212, 166, 63, 0.10);
+            color: var(--primary-strong);
         }
 
         .nav-icon-link svg {
@@ -941,8 +943,8 @@
         .admin-form select:focus,
         .admin-form textarea:focus {
             outline: none;
-            border-color: rgba(36, 87, 245, 0.52);
-            box-shadow: 0 0 0 3px rgba(36, 87, 245, 0.12);
+            border-color: rgba(212, 166, 63, 0.52);
+            box-shadow: 0 0 0 3px rgba(212, 166, 63, 0.12);
         }
 
         .admin-empty-state {
@@ -1510,7 +1512,7 @@
         }
 
         .footer-brand h3 span {
-            color: #2457f5;
+            color: #d4a63f;
         }
 
         .footer-brand p {
@@ -1549,7 +1551,7 @@
         .contact-icon {
             width: 20px;
             height: 20px;
-            color: #2457f5;
+            color: #9a6700;
             flex: none;
         }
 
@@ -1567,19 +1569,19 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            color: #2457f5;
-            background: rgba(36, 87, 245, 0.08);
-            border: 1px solid rgba(36, 87, 245, 0.20);
+            color: #9a6700;
+            background: rgba(212, 166, 63, 0.10);
+            border: 1px solid rgba(212, 166, 63, 0.22);
             box-shadow:
                 inset 0 1px 0 rgba(255, 255, 255, 0.80),
-                0 8px 18px rgba(36, 87, 245, 0.10);
+                0 8px 18px rgba(212, 166, 63, 0.10);
             transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
         }
 
         .social-link:hover {
             transform: translateY(-2px);
-            background: rgba(36, 87, 245, 0.16);
-            border-color: rgba(36, 87, 245, 0.44);
+            background: rgba(196, 204, 215, 0.18);
+            border-color: rgba(196, 204, 215, 0.48);
         }
 
         .social-link svg {
@@ -1597,7 +1599,7 @@
         }
 
         .accent-gold { background: linear-gradient(135deg, #d4a63f, #9a6700); }
-        .accent-blue { background: linear-gradient(135deg, #2457f5, #1238b7); }
+        .accent-blue { background: linear-gradient(135deg, #c4ccd7, #8e98a6); }
         .accent-emerald { background: linear-gradient(135deg, #14b8a6, #0f766e); }
         .accent-coral { background: linear-gradient(135deg, #f97316, #ea580c); }
 

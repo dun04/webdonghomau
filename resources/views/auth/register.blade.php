@@ -345,7 +345,7 @@
                 <div class="auth-field">
                     <label for="field-email">Email</label>
                     <div class="auth-input-shell">
-                        <input id="field-email" class="auth-input" type="email" name="email" placeholder="Nhập Email Của Bạn" autocomplete="off" value="{{ old('email') }}" pattern="[A-Za-z0-9._%+-]+@gmail\.com" required>
+                        <input id="field-email" class="auth-input" type="email" name="email" placeholder="Nhập Email Của Bạn" autocomplete="off" value="{{ old('email') }}" pattern="[A-Za-z0-9._%+-]+@(gmail\.com|yahoo\.com|outlook\.com|hotmail\.com|icloud\.com|live\.com)" title="Email phải có dạng phổ biến như @gmail.com, @yahoo.com, @outlook.com..." required>
                     </div>
                 </div>
 
@@ -359,14 +359,14 @@
                 <div class="auth-field">
                     <label for="field-phone">Số Điện Thoại</label>
                     <div class="auth-input-shell">
-                        <input id="field-phone" class="auth-input" type="text" name="phone" placeholder="Nhập Số Điện Thoại" autocomplete="off" value="{{ old('phone') }}" inputmode="numeric" pattern="\d{10}" maxlength="10" required>
+                        <input id="field-phone" class="auth-input" type="text" name="phone" placeholder="Nhập Số Điện Thoại" autocomplete="off" value="{{ old('phone') }}" inputmode="numeric" pattern="0[0-9]{9}" maxlength="10" title="Số điện thoại phải bắt đầu bằng 0 và đủ 10 số" required>
                     </div>
                 </div>
 
                 <div class="auth-field">
                     <label for="field-password">Mật Khẩu</label>
                     <div class="auth-input-shell">
-                        <input id="field-password" class="auth-input has-toggle" type="password" name="password" placeholder="Nhập Mật Khẩu" autocomplete="off" required>
+                        <input id="field-password" class="auth-input has-toggle" type="password" name="password" placeholder="Nhập Mật Khẩu" autocomplete="off" minlength="6" pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{6,}" title="Mật khẩu tối thiểu 6 ký tự, có chữ hoa, chữ thường và ký tự đặc biệt" required>
                         <button class="toggle-password" type="button" data-toggle-password aria-label="Hiện hoặc ẩn mật khẩu">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M1.5 12s3.5-7 10.5-7 10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12Z"></path>

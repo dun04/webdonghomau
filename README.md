@@ -6,13 +6,13 @@
 
 ## Giới thiệu nhóm
 
-| STT | Họ và tên | Mã sinh viên |
-| --- | --- | --- |
-| 1 | Nguyễn Tấn Dũng | 20221006 |
-| 2 | Nguyễn Thành Đạt | 20221080 |
-| 3 | Quàng Văn Thiêm | 20221002 |
-| 4 | Ngô Anh Quân | 20221071 |
-| 5 | Trần Thị Hoàng Quỳnh | 20221008 |
+| STT | Họ và tên             | Mã sinh viên |
+| --- | ------------------------ | -------------- |
+| 1   | Nguyễn Tấn Dũng       | 20221006       |
+| 2   | Nguyễn Thành Đạt     | 20221080       |
+| 3   | Quàng Văn Thiêm       | 20221002       |
+| 4   | Ngô Anh Quân           | 20221071       |
+| 5   | Trần Thị Hoàng Quỳnh | 20221008       |
 
 ---
 
@@ -189,8 +189,8 @@ Truy cập: `http://127.0.0.1:8000`
 
 Tài khoản mẫu (khi chạy seeder):
 
-- Admin: `admin` / `admin123`
-- User: `user` / `user123`
+- Admin: admin01 / 123456@
+- User: `user`01 / 123456@
 
 Lưu ý thêm cho tính năng xuất báo cáo Excel:
 
@@ -279,9 +279,5 @@ Kho mã nguồn này hướng tới:
 - Thực hành đồ án môn học về phát triển web
 - Trình diễn nghiệp vụ bán hàng và quản trị trên Laravel
 - Làm nền tảng mở rộng cho các đề tài thương mại điện tử
-
-
-<<<<<<< HEAD
-=======
 - Nếu đã import sẵn dữ liệu từ file webbandongho.sql, có thể gặp lỗi bảng đã tồn tại khi chạy migrate.
 - Trong trường hợp đó, hãy kiểm tra trạng thái CSDL trước khi migrate toàn bộ.

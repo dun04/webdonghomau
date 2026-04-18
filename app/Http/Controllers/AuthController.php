@@ -45,13 +45,16 @@ class AuthController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'username' => ['required', 'string', 'max:255', 'unique:users,username'],
-            'email' => ['required', 'string', 'max:255', 'regex:/^[A-Za-z0-9._%+-]+@gmail\.com$/', 'unique:users,email'],
-            'phone' => ['required', 'regex:/^\d{10}$/'],
-            'password' => ['required', 'string', 'min:6', 'confirmed'],
+            'email' => ['required', 'string', 'max:255', 'regex:/^[A-Za-z0-9._%+-]+@(gmail\.com|yahoo\.com|outlook\.com|hotmail\.com|icloud\.com|live\.com)$/i', 'unique:users,email'],
+            'phone' => ['required', 'regex:/^0\d{9}$/'],
+            'password' => ['required', 'string', 'min:6', 'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*[\W_])[^\s]{6,}$/', 'confirmed'],
         ], [
-            'email.regex' => 'Email phải có định dạng ...@gmail.com.',
+            'email.regex' => 'Email phải có định dạng hợp lệ như ...@gmail.com, ...@yahoo.com, ...@outlook.com.',
             'phone.required' => 'Số điện thoại là bắt buộc.',
-            'phone.regex' => 'Số điện thoại phải là số và gồm đúng 10 chữ số.',
+            'phone.regex' => 'Số điện thoại phải bắt đầu bằng số 0 và gồm đúng 10 chữ số.',
+            'password.min' => 'Mật khẩu phải có ít nhất 6 ký tự.',
+            'password.regex' => 'Mật khẩu phải có ít nhất 6 ký tự, gồm 1 chữ in hoa, 1 chữ in thường và 1 ký tự đặc biệt.',
+            'password.confirmed' => 'Xác nhận mật khẩu không khớp.',
         ]);
 
         $user = User::create([

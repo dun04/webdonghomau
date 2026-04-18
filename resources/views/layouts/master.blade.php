@@ -26,8 +26,8 @@
             height: 38px;
             padding: 0 14px;
             border-radius: 999px;
-            border: 1px solid rgba(36, 87, 245, 0.30);
-            color: var(--primary-strong);
+            border: 1px solid rgba(212, 166, 63, 0.30);
+            color: #9a6700;
             font-size: 13px;
             font-weight: 700;
             letter-spacing: 0.02em;
@@ -38,11 +38,11 @@
 
         .btn:hover,
         .btn-primary:hover {
-            background: rgba(36, 87, 245, 0.10);
+            background: rgba(212, 166, 63, 0.10);
         }
 
         .btn-primary {
-            background: rgba(36, 87, 245, 0.12);
+            background: linear-gradient(135deg, rgba(212, 166, 63, 0.16), rgba(196, 204, 215, 0.20));
         }
 
         .admin-form {
@@ -97,8 +97,8 @@
         .form-group select:focus,
         .form-group textarea:focus {
             outline: none;
-            border-color: rgba(36, 87, 245, 0.52);
-            box-shadow: 0 0 0 3px rgba(36, 87, 245, 0.12);
+            border-color: rgba(212, 166, 63, 0.52);
+            box-shadow: 0 0 0 3px rgba(212, 166, 63, 0.12);
         }
 
         .alert {
@@ -158,8 +158,8 @@
             height: 34px;
             border-radius: 999px;
             padding: 0 10px;
-            border: 1px solid rgba(36, 87, 245, 0.25);
-            color: var(--primary-strong);
+            border: 1px solid rgba(212, 166, 63, 0.25);
+            color: #9a6700;
             font-size: 12px;
             font-weight: 700;
             background: rgba(255, 255, 255, 0.8);
@@ -167,19 +167,19 @@
         }
 
         .pagination .relative.inline-flex.items-center {
-            border: 1px solid rgba(36, 87, 245, 0.25);
+            border: 1px solid rgba(212, 166, 63, 0.25);
         }
 
         .pagination a:hover {
-            background: rgba(36, 87, 245, 0.1);
+            background: rgba(212, 166, 63, 0.10);
         }
 
         .pagination [aria-current="page"] > span,
         .pagination [aria-current="page"] .relative.inline-flex.items-center {
-            background: linear-gradient(135deg, #2457f5 0%, #1d4ed8 100%);
-            color: #fff;
-            border-color: rgba(29, 78, 216, 0.92);
-            box-shadow: 0 8px 18px rgba(36, 87, 245, 0.28);
+            background: linear-gradient(135deg, #d4a63f 0%, #c4ccd7 100%);
+            color: #1f2937;
+            border-color: rgba(212, 166, 63, 0.92);
+            box-shadow: 0 8px 18px rgba(212, 166, 63, 0.24);
             font-weight: 800;
         }
 
