@@ -17,7 +17,7 @@
 
 @section('content')
     @if ($isAdminView)
-        <div class="grid-4">
+        <div class="grid-4 reveal">
             <article class="stat-card">
                 <div class="label">Sản phẩm</div>
                 <div class="value">{{ $total_products }}</div>
@@ -40,14 +40,14 @@
             </article>
         </div>
 
-        <div class="section-head" style="margin-top: 12px;">
+        <div class="section-head reveal" style="margin-top: 12px;">
             <div>
                 <h3>{{ $new_products->count() }} sản phẩm mới</h3>
                 <p>Danh sách sản phẩm vừa được thêm gần đây.</p>
             </div>
         </div>
 
-        <div class="table-card">
+        <div class="table-card reveal">
             <x-table :headers="['Ảnh', 'Tên sản phẩm', 'Danh mục', 'Giá', 'Trạng thái']">
                 @foreach ($new_products as $product)
                     @php
@@ -67,6 +67,69 @@
                         <td><x-status-badge :status="$product->status" /></td>
                     </tr>
                 @endforeach
+            </x-table>
+        </div>
+
+        <div class="section-head reveal" style="margin-top: 30px;">
+            <div>
+                <h3>Quản lý Banner trang chủ</h3>
+                <p>Cập nhật các hình ảnh chạy ở trang đầu của website.</p>
+            </div>
+        </div>
+
+        <div class="page-panel reveal" style="margin-bottom: 20px;">
+            <form action="{{ route('banners.store') }}" method="POST" enctype="multipart/form-data" class="admin-form">
+                @csrf
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Chọn ảnh Banner (Khuyên dùng: 1400x500px)</label>
+                        <input type="file" name="image" required class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Tiêu đề / Mô tả ngắn</label>
+                        <input type="text" name="title" placeholder="Ví dụ: Bộ sưu tập hè 2024" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Đường dẫn khi ấn vào ảnh (Link URL)</label>
+                        <input type="text" name="link_url" placeholder="Ví dụ: /products/dong-ho-nam" class="form-control">
+                    </div>
+                    <div class="form-group" style="display: flex; align-items: flex-end;">
+                        <button type="submit" class="ghost-btn" style="width: 100%; height: 44px;">Tải lên Banner</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="table-card reveal">
+            <x-table :headers="['Hình ảnh', 'Tiêu đề', 'Link', 'Trạng thái', 'Hành động']">
+                @forelse($banners as $banner)
+                    <tr>
+                        <td>
+                            <img src="{{ asset('storage/' . $banner->image_path) }}" style="width: 150px; height: 60px; object-fit: cover; border-radius: 6px;">
+                        </td>
+                        <td>{{ $banner->title ?? 'Không có tiêu đề' }}</td>
+                        <td><small>{{ $banner->link_url ?? '-' }}</small></td>
+                        <td>
+                            <form action="{{ route('banners.toggle', $banner) }}" method="POST">
+                                @csrf
+                                <button type="submit" class="pill {{ $banner->is_active ? 'is-active' : '' }}" style="cursor: pointer; border: none; background: {{ $banner->is_active ? '#e6f4ea' : '#fce8e6' }}; color: {{ $banner->is_active ? '#1e7e34' : '#c62828' }};">
+                                    {{ $banner->is_active ? 'Đang hiển thị' : 'Đang ẩn' }}
+                                </button>
+                            </form>
+                        </td>
+                        <td>
+                            <form action="{{ route('banners.destroy', $banner) }}" method="POST" onsubmit="return confirm('Xác nhận xóa banner này?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="danger-btn">Xóa</button>
+                            </form>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 20px; color: #999;">Chưa có banner nào. Hệ thống đang dùng ảnh mẫu mặc định.</td>
+                    </tr>
+                @endforelse
             </x-table>
         </div>
     @else
@@ -104,11 +167,11 @@
             </div>
         </section>
 
-        <section class="section">
+        <section class="section reveal">
             <div class="section-head">
                 <div>
                     <h3>Sản phẩm nổi bật</h3>
-                    <p>Top 6 sản phẩm bán chạy nhất hiện tại.</p>
+                    <p>Top 8 sản phẩm bán chạy nhất hiện tại.</p>
                 </div>
                 <a class="ghost-btn" href="{{ route('products.index') }}">Xem tất cả sản phẩm</a>
             </div>
@@ -145,36 +208,31 @@
             </div>
         </section>
 
-        <section class="section">
+        <section class="section reveal">
             <div class="section-head">
                 <div>
                     <h3>Thương hiệu nổi bật</h3>
-                    <p>Top 6 thương hiệu bán chạy nhất.</p>
-                </div>
-                <a class="ghost-btn" href="{{ route('brands.index') }}">Xem tất cả thương hiệu</a>
+                <p>Top 5 thương hiệu bán chạy nhất.</p>
             </div>
+            <a class="ghost-btn" href="{{ route('brands.index') }}">Xem tất cả thương hiệu</a>
+        </div>
 
-            <div class="category-grid">
-                @foreach (($brand_highlights ?? []) as $brand)
-                    <div class="note-card">
-                        <div style="margin-bottom: 12px;">
-                            @if (($brand['image'] ?? '') !== '')
-                                <img src="{{ $brand['image'] }}" alt="{{ $brand['name'] }}" style="width:100%;max-width:180px;height:110px;border-radius:12px;object-fit:contain;border:1px solid rgba(36,87,245,.2);background:#fff;padding:8px;">
-                            @else
-                                <div style="width:100%;max-width:180px;height:110px;border-radius:12px;border:1px dashed rgba(36,87,245,.35);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:#2457f5;background:rgba(255,255,255,.7);">
-                                    {{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($brand['name'], 0, 1)) }}
-                                </div>
-                            @endif
-                        </div>
-                        <h4>{{ $brand['name'] }} - {{ $brand['country'] }}</h4>
-                        <p>{{ $brand['line'] }}. {{ $brand['note'] }}</p>
-                        <p><strong>Đã bán:</strong> {{ (int) ($brand['sold_quantity'] ?? 0) }} sản phẩm</p>
-                        <div class="summary-actions" style="margin-top: 12px;">
-                            <a class="ghost-btn" href="{{ route('brands.index', ['brand' => $brand['slug'], 'apply_filter' => 1]) }}">Lọc theo thương hiệu</a>
-                        </div>
+        <div class="category-grid brand-grid-container" style="grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px;">
+            @foreach (($brand_highlights ?? []) as $brand)
+                <a class="brand-item-link" href="{{ route('brands.index', ['brand' => $brand['slug'], 'apply_filter' => 1]) }}" style="display: block;">
+                    <div class="note-card brand-highlight-card">
+                        @if (($brand['image'] ?? '') !== '')
+                            <img src="{{ $brand['image'] }}" alt="{{ $brand['name'] }}">
+                        @else
+                            <div class="brand-initial">
+                                {{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($brand['name'], 0, 1)) }}
+                            </div>
+                        @endif
+                        <span class="brand-name-hover">{{ $brand['name'] }}</span>
                     </div>
-                @endforeach
-            </div>
+                </a>
+            @endforeach
+        </div>
         </section>
     @endif
 @endsection

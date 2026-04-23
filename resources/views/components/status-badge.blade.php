@@ -6,6 +6,7 @@
     $class = match ($statusKey) {
         'published', 'paid', 'completed', 'active' => 'is-success',
         'pending', 'processing', 'draft' => 'is-warn',
+        'shipping' => 'is-info',
         default => 'is-info',
     };
 
@@ -15,6 +16,7 @@
         'draft' => 'Bản nháp',
         'pending' => 'Chờ xử lý',
         'processing' => 'Đang xử lý',
+        'shipping' => 'Đang giao hàng',
         'completed' => 'Hoàn thành',
         'cancelled' => 'Đã hủy',
         'paid' => 'Đã thanh toán',

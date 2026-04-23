@@ -12,10 +12,26 @@ use Illuminate\View\View;
 class DashboardController extends Controller
 {
     private const PRODUCT_ACCENTS = ['accent-gold', 'accent-blue', 'accent-emerald', 'accent-coral'];
-    private const HOME_HIGHLIGHT_LIMIT = 6;
+    private const HOME_HIGHLIGHT_LIMIT = 8;
+    private const BRAND_HIGHLIGHT_LIMIT = 5;
 
     public function index(): View
     {
+        // Tự động tạo bảng banners nếu chưa có
+        if (!\Illuminate\Support\Facades\Schema::hasTable('banners')) {
+            \Illuminate\Support\Facades\Schema::create('banners', function ($table) {
+                $table->id();
+                $table->string('image_path');
+                $table->string('alt_text')->nullable();
+                $table->string('title')->nullable();
+                $table->string('subtitle')->nullable();
+                $table->string('link_url')->nullable();
+                $table->integer('order')->default(0);
+                $table->boolean('is_active')->default(true);
+                $table->timestamps();
+            });
+        }
+
         $currentUser = Auth::user();
         $isAdmin = $currentUser instanceof User && $currentUser->isAdmin();
 
@@ -37,6 +53,11 @@ class DashboardController extends Controller
                     return $product;
                 });
 
+            $banners = [];
+            if (\Illuminate\Support\Facades\Schema::hasTable('banners')) {
+                $banners = \App\Models\Banner::orderBy('order')->get();
+            }
+
             return view('dashboard.index', [
                 'mode' => 'admin',
                 'total_products' => $totalProducts,
@@ -44,6 +65,7 @@ class DashboardController extends Controller
                 'total_revenue' => $totalRevenue,
                 'top_product' => $topProduct,
                 'new_products' => $newProducts,
+                'banners' => $banners,
             ]);
         }
 
@@ -74,18 +96,34 @@ class DashboardController extends Controller
                 ];
             });
 
-        $heroBanners = [
-            ['src' => '/images/banner1.jpg', 'alt' => 'Banner đồng hồ nam thời trang'],
-            ['src' => '/images/banner2.jpg', 'alt' => 'Banner đồng hồ nam hiện đại'],
-            ['src' => '/images/banner3.jpg', 'alt' => 'Banner đồng hồ cao cấp'],
-        ];
+        $dbBanners = collect();
+        if (\Illuminate\Support\Facades\Schema::hasTable('banners')) {
+            $dbBanners = \App\Models\Banner::where('is_active', true)->orderBy('order')->get();
+        }
+
+        $heroBanners = [];
+
+        if ($dbBanners->isEmpty()) {
+            $heroBanners = [
+                ['src' => '/images/banner1.jpg', 'alt' => 'Banner đồng hồ nam thời trang'],
+                ['src' => '/images/banner2.jpg', 'alt' => 'Banner đồng hồ nam hiện đại'],
+                ['src' => '/images/banner3.jpg', 'alt' => 'Banner đồng hồ cao cấp'],
+            ];
+        } else {
+            foreach ($dbBanners as $b) {
+                $heroBanners[] = [
+                    'src' => asset('storage/' . $b->image_path),
+                    'alt' => $b->title ?? 'Watch Store Banner',
+                ];
+            }
+        }
 
         $brandHighlights = Brand::query()
             ->published()
             ->withSum('orderItems as sold_quantity', 'quantity')
             ->orderByDesc('sold_quantity')
             ->orderByDesc('updated_at')
-            ->take(self::HOME_HIGHLIGHT_LIMIT)
+            ->take(self::BRAND_HIGHLIGHT_LIMIT)
             ->get()
             ->map(fn (Brand $brand): array => [
                 'slug' => (string) $brand->slug,

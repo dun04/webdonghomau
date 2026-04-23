@@ -80,24 +80,33 @@ class ReportController extends Controller
         $this->ensureAdmin();
 
         [$selectedRange, $fromDate, $toDate, $rangeLabel] = $this->resolveRange($request->string('range')->toString());
+        $userId = $request->input('user_id');
+        $user = $userId ? User::find($userId) : null;
 
         $templatePath = $this->resolveTemplatePath();
         abort_if($templatePath === null, 500, 'Không tìm thấy file mẫu Excel để xuất báo cáo.');
 
-        $orders = Order::query()
+        $ordersQuery = Order::query()
             ->with('customer')
-            ->whereBetween('created_at', [$fromDate, $toDate])
-            ->orderByDesc('created_at')
-            ->get();
+            ->whereBetween('created_at', [$fromDate, $toDate]);
 
-        $orderItems = OrderItem::query()
+        if ($user) {
+            $ordersQuery->where('customer_id', $user->id);
+            $rangeLabel .= " - Khách hàng: " . ($user->name ?? $user->username);
+        }
+
+        $orders = $ordersQuery->orderByDesc('created_at')->get();
+
+        $orderItemsQuery = OrderItem::query()
             ->with(['order:id,order_number,created_at', 'product:id,name'])
-            ->whereHas('order', function ($query) use ($fromDate, $toDate): void {
+            ->whereHas('order', function ($query) use ($fromDate, $toDate, $user): void {
                 $query->whereBetween('created_at', [$fromDate, $toDate]);
-            })
-            ->orderByDesc('id')
-            ->take(7)
-            ->get();
+                if ($user) {
+                    $query->where('customer_id', $user->id);
+                }
+            });
+
+        $orderItems = $orderItemsQuery->orderByDesc('id')->take(7)->get();
 
         $spreadsheet = IOFactory::load($templatePath);
         $sheet = $spreadsheet->getSheetByName('Sheet1') ?? $spreadsheet->getActiveSheet();

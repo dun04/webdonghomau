@@ -199,6 +199,83 @@
                 grid-template-columns: 1fr;
             }
         }
+
+        /* Lightbox Style */
+        .admin-lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: zoom-out;
+            backdrop-filter: blur(4px);
+        }
+
+        .admin-lightbox.is-active {
+            display: flex;
+        }
+
+        .admin-lightbox-content {
+            position: relative;
+            max-width: 90%;
+            max-height: 90%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .admin-lightbox img {
+            max-width: 100%;
+            max-height: 90vh;
+            border-radius: 8px;
+            box-shadow: 0 0 40px rgba(0,0,0,0.5);
+            cursor: default;
+            object-fit: contain;
+        }
+
+        .admin-lightbox-close {
+            position: absolute;
+            top: -40px;
+            right: -40px;
+            width: 40px;
+            height: 40px;
+            background: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #000;
+            font-size: 24px;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+
+        .admin-lightbox-close:hover {
+            transform: scale(1.1);
+        }
+
+        @media (max-width: 768px) {
+            .admin-lightbox-close {
+                top: -50px;
+                right: 10px;
+            }
+        }
+
+        /* Chỉ định con trỏ zoom cho ảnh trong bảng Admin */
+        .table-card img, .form-group img {
+            cursor: zoom-in;
+            transition: opacity 0.2s;
+        }
+        .table-card img:hover, .form-group img:hover {
+            opacity: 0.8;
+        }
     </style>
 </head>
 <body>
@@ -247,7 +324,13 @@
     <div class="shell">
         <header class="navbar">
             <a class="brand" href="{{ route('dashboard') }}" aria-label="Về trang chủ">
-                <div class="brand-mark">JUNT</div>
+                <div class="brand-mark" style="background: transparent; display: flex; align-items: center; justify-content: center; padding: 0;">
+                    <svg viewBox="0 0 24 24" fill="currentColor" style="width: 32px; height: 32px; color: #000000;">
+                        <path d="M17.05 20.28c-.96.95-2.22 1.5-3.55 1.5-2.6 0-4.71-2.1-4.71-4.7s2.11-4.71 4.71-4.71c1.33 0 2.59.55 3.55 1.5l1.06-1.06c-1.24-1.24-2.95-1.94-4.61-1.94-3.48 0-6.21 2.73-6.21 6.21S10 23.29 13.48 23.29c1.66 0 3.37-.7 4.61-1.94l-1.04-1.07zM18.72 13.47c1.32 0 2.4-1.08 2.4-2.4 0-1.32-1.08-2.4-2.4-2.4-1.32 0-2.4 1.08-2.4 2.4 0 1.32 1.08 2.4 2.4 2.4zM12.35 1.5c-1.32 0-2.4 1.08-2.4 2.4 0 1.32 1.08 2.4 2.4 2.4 1.32 0 2.4-1.08 2.4-2.4 0-1.32-1.08-2.4-2.4-2.4z"/>
+                        <path d="M12.11 7.12C8.36 7.12 5.03 9.4 3.52 12.83c-1.51 3.43-1.08 7.42 1.1 10.43l1.26-1.02c-1.81-2.49-2.17-5.81-.91-8.66 1.25-2.85 4.02-4.74 7.14-4.74 1.14 0 2.22.26 3.19.72l.84-1.46c-1.24-.63-2.61-.98-4.03-.98z"/>
+                        <path d="M18.16 5.57c1.47 0 2.66-1.19 2.66-2.66 0-1.47-1.19-2.66-2.66-2.66-1.47 0-2.66 1.19-2.66 2.66 0 1.47 1.19 2.66 2.66 2.66z"/>
+                    </svg>
+                </div>
                 <div class="brand-copy">
                     <h1>Watch Store</h1>
                     <p>Hệ thống quản lý cửa hàng đồng hồ</p>
@@ -276,12 +359,34 @@
 
                     <div class="nav-actions">
                         @unless($isAdmin)
-                            <a class="nav-icon-link" href="{{ route('cart.index') }}" aria-label="Giỏ hàng">
+                            @php
+                                $cartCount = 0;
+                                if (auth()->check()) {
+                                    // Lấy từ Database cho User đã đăng nhập
+                                    $cart = \App\Models\Cart::where('user_id', auth()->id())->where('status', 'active')->first();
+                                    if ($cart) {
+                                        $cartCount = $cart->items()->sum('quantity');
+                                    }
+                                } else {
+                                    // Lấy từ Session cho khách vãng lai
+                                    $cartByUser = session('cart_by_user', []);
+                                    $ownerKey = 'session_' . session()->getId();
+                                    if (isset($cartByUser[$ownerKey]) && is_array($cartByUser[$ownerKey])) {
+                                        $cartCount = array_sum($cartByUser[$ownerKey]);
+                                    }
+                                }
+                            @endphp
+                            <a class="nav-icon-link" href="{{ route('cart.index') }}" aria-label="Giỏ hàng" style="position: relative;">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <circle cx="9" cy="20" r="1.5"></circle>
                                     <circle cx="18" cy="20" r="1.5"></circle>
                                     <path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"></path>
                                 </svg>
+                                @if($cartCount > 0)
+                                    <span style="position: absolute; top: -2px; right: -2px; background: #ff4d4f; color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 11px; display: flex; align-items: center; justify-content: center; font-weight: 800; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
+                                        {{ $cartCount }}
+                                    </span>
+                                @endif
                             </a>
                         @endunless
 
@@ -348,7 +453,50 @@
         </div>
     </section>
 </div>
+
+<!-- Lightbox Markup -->
+<div class="admin-lightbox" id="adminLightbox">
+    <div class="admin-lightbox-content">
+        <div class="admin-lightbox-close" id="closeLightbox">&times;</div>
+        <img src="" alt="Enlarged Image" id="lightboxImg">
+    </div>
+</div>
+
+@include('partials.ai-chatbot')
 @include('partials.site-footer')
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const lightbox = document.getElementById('adminLightbox');
+        const lightboxImg = document.getElementById('lightboxImg');
+        const closeBtn = document.getElementById('closeLightbox');
+
+        // Tìm tất cả ảnh trong bảng hoặc form admin
+        document.querySelectorAll('.table-card img, .form-group img, .page-panel img').forEach(img => {
+            img.addEventListener('click', function() {
+                lightboxImg.src = this.src;
+                lightbox.classList.add('is-active');
+                document.body.style.overflow = 'hidden'; // Chống cuộn trang khi đang xem ảnh
+            });
+        });
+
+        function hideLightbox() {
+            lightbox.classList.remove('is-active');
+            document.body.style.overflow = '';
+        }
+
+        closeBtn.addEventListener('click', hideLightbox);
+        lightbox.addEventListener('click', function(e) {
+            if (e.target === lightbox) hideLightbox();
+        });
+
+        // Đóng bằng phím ESC
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') hideLightbox();
+        });
+    });
+</script>
+
 <script src="{{ asset('assets/js/render.js') }}" defer></script>
 </body>
 </html>

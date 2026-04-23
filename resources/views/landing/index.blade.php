@@ -838,7 +838,7 @@
     </header>
 
     <main>
-        <section class="hero" id="home">
+        <section class="hero reveal" id="home">
             <article class="panel hero-copy">
                 <div class="eyebrow">Danh sách cập nhật gần đây kèm số lượng bài học và ghi danh.</div>
                 <h2>Khám phá cửa hàng đồng hồ với giao diện sáng, gọn và dễ điều hướng.</h2>
@@ -877,7 +877,7 @@
         </section>
 
         <section class="section" id="categories">
-            <div class="section-head">
+            <div class="section-head reveal">
                 <div>
                     <h2 class="section-title">Danh mục nổi bật</h2>
                     <p class="section-desc">Bố cục card giống ảnh mẫu, ưu tiên nhìn nhanh trạng thái, giá và số lượng sản phẩm.</p>
@@ -886,7 +886,7 @@
 
             <div class="course-grid">
                 @foreach ($featuredCourses as $course)
-                    <article class="course-card">
+                    <article class="course-card reveal">
                         <div class="course-art {{ $course['accent'] }}">
                             <div class="course-badge">{{ $course['badge'] }}</div>
                             <div class="course-status">{{ $course['status'] }}</div>
@@ -916,7 +916,7 @@
         </section>
 
         <section class="section" id="brands">
-            <div class="section-head">
+            <div class="section-head reveal">
                 <div>
                     <h2 class="section-title">Thương hiệu và bộ sưu tập</h2>
                     <p class="section-desc">Một khối nội dung dài hơn để menu sticky thể hiện rõ khi cuộn.</p>
@@ -926,7 +926,7 @@
             <div class="two-col">
                 <div class="lesson-list">
                     @foreach ($lessons as $lesson)
-                        <article class="lesson-item">
+                        <article class="lesson-item reveal">
                             <div class="lesson-number">{{ $lesson['number'] }}</div>
                             <div>
                                 <h3>{{ $lesson['title'] }}</h3>
@@ -955,7 +955,7 @@
         </section>
 
         <section class="section" id="register">
-            <div class="section-head">
+            <div class="section-head reveal">
                 <div>
                     <h2 class="section-title">Đăng ký học</h2>
                     <p class="section-desc">Khu vực cuối trang để menu có hành vi theo dõi từ trên xuống đến cuối.</p>
@@ -964,7 +964,7 @@
 
             <div class="steps">
                 @foreach ($registrationSteps as $index => $step)
-                    <article class="step-card">
+                    <article class="step-card reveal">
                         <div class="number">0{{ $index + 1 }}</div>
                         <h3>{{ $step['title'] }}</h3>
                         <p>{{ $step['description'] }}</p>
@@ -984,6 +984,8 @@
         <div class="footer-space"></div>
     </main>
 </div>
+
+@include('partials.ai-chatbot')
 
 <script>
     const shell = document.getElementById('shell');
