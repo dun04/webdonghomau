@@ -1,8 +1,8 @@
-# Website quản lý bán đồng hồ
+# Watch Store Management System
 
 ## Tên đề tài
 
-**Watch Store Management System - Hệ thống quản lý bán đồng hồ**
+**Hệ thống quản lý và kinh doanh đồng hồ trực tuyến - Watch Store**
 
 ## Giới thiệu nhóm
 
@@ -18,133 +18,62 @@
 
 ## Giới thiệu dự án
 
-Kho mã nguồn này là ứng dụng web quản lý và bán đồng hồ, xây dựng trên **Laravel 11**
-theo mô hình MVC. Hệ thống hỗ trợ hai nhóm người dùng chính là **quản trị viên**
-và **người dùng/khách hàng**, với các mục tiêu:
+Kho mã nguồn này là ứng dụng web quản lý và bán đồng hồ cao cấp, xây dựng trên nền tảng **Laravel 11** theo mô hình MVC. Hệ thống được thiết kế với giao diện hiện đại (tông màu vàng gold/đen), tập trung vào trải nghiệm người dùng và quy trình quản trị chuyên nghiệp.
 
-- Quản lý danh mục, thương hiệu, sản phẩm
-- Quản lý tài khoản và phân quyền `admin/user`
-- Hỗ trợ giỏ hàng, thanh toán, theo dõi đơn hàng
-- Theo dõi doanh thu và xuất báo cáo Excel
+### Các nhóm người dùng:
+- **Quản trị viên (Admin):** Toàn quyền quản lý kho hàng, đơn hàng, khách hàng và xem báo cáo doanh thu.
+- **Khách hàng (User):** Trải nghiệm mua sắm, thanh toán QR, theo dõi đơn hàng và tương tác với Chatbot AI.
 
 ---
 
-## Bối cảnh và động lực
+## Tính năng nổi bật
 
-Dự án xuất phát từ nhu cầu xây dựng một hệ thống thương mại điện tử đơn giản,
-dễ triển khai cho bài toán bán đồng hồ trực tuyến, đồng thời đáp ứng nghiệp vụ
-quản trị dữ liệu sản phẩm và đơn hàng.
-
-Trong quá trình phát triển, nhóm tập trung xử lý các vấn đề thường gặp:
-
-- Đồng bộ dữ liệu giữa danh mục, thương hiệu, sản phẩm
-- Quản lý vai trò người dùng và luồng thao tác khác nhau theo quyền
-- Tạo đơn hàng an toàn (kiểm tra tồn kho, trừ kho, lưu lịch sử)
-- Tổng hợp số liệu nhanh cho dashboard và báo cáo
-
-Dự án ưu tiên kiến trúc rõ ràng, dễ bảo trì, dễ mở rộng thêm tính năng trong các giai đoạn sau.
+- **Giao diện hiện đại:** Sử dụng font 'Plus Jakarta Sans', thiết kế bo góc mềm mại, hiệu ứng đốm mờ (blobs) và tông màu vàng đồng sang trọng.
+- **Quy trình thanh toán QR:** Hỗ trợ thanh toán chuyển khoản với mã QR động, bộ đếm ngược 5 phút và cơ chế tự động xác nhận đơn hàng sau 2 phút (polling).
+- **Quản lý đơn hàng chặt chẽ:** Luồng trạng thái logic: *Chờ xử lý -> Đang xử lý -> Đang giao hàng -> Hoàn thành/Đã hủy*. Khách hàng có quyền tự hủy đơn khi hàng chưa được giao.
+- **Chatbot AI thông minh:** Hỗ trợ tư vấn sản phẩm dựa trên giỏ hàng và tra cứu trạng thái đơn hàng trực tiếp.
+- **Báo cáo chuyên sâu:** Thống kê doanh thu trực quan và xuất dữ liệu ra file Excel phục vụ kế toán.
 
 ---
 
-## Đóng góp chính
-
-- Xây dựng đầy đủ các module nghiệp vụ chính cho website bán đồng hồ
-- Thiết kế giao diện và luồng sử dụng tách biệt giữa admin và người dùng
-- Áp dụng `SoftDeletes` cho nhiều thực thể để hỗ trợ khôi phục dữ liệu
-- Tích hợp lọc/tìm kiếm, phân trang cho các danh sách quản trị
-- Tích hợp đánh giá sản phẩm theo từng mục đơn hàng
-- Tích hợp xuất báo cáo `.xlsx` bằng `PhpSpreadsheet`
-
----
-
-## Tổng quan hệ thống
-
-### Pipeline
+## Cấu trúc hệ thống (Pipeline)
 
 ```text
-Người dùng truy cập hệ thống
-  -> Xác thực (đăng ký / đăng nhập)
-  -> Duyệt danh mục / thương hiệu / sản phẩm
-  -> Thêm sản phẩm vào giỏ hàng
-  -> Checkout (thông tin nhận hàng + phương thức thanh toán)
-  -> Tạo đơn hàng + lưu chi tiết đơn + trừ tồn kho
-  -> Theo dõi đơn hàng / gửi đánh giá sau khi hoàn thành
-  -> Quản trị viên theo dõi dashboard + báo cáo + quản lý dữ liệu
+Khách hàng truy cập
+  -> Đăng ký/Đăng nhập (Giao diện hiện đại)
+  -> Xem sản phẩm (Phân trang 6 sp/trang, lọc theo thương hiệu/danh mục)
+  -> Chatbot AI tư vấn lựa chọn đồng hồ
+  -> Thêm giỏ hàng (Badge số lượng thời gian thực)
+  -> Thanh toán (COD hoặc Chuyển khoản QR)
+  -> Theo dõi đơn hàng (Polling trạng thái từ Admin)
+  -> Đánh giá sản phẩm sau khi nhận hàng thành công
 ```
-
-### Diễn giải
-
-- Người dùng thường chỉ thấy dữ liệu đã `published`, admin quản lý toàn bộ dữ liệu.
-- Giỏ hàng được lưu theo tài khoản đăng nhập trong session.
-- Khi đặt hàng, hệ thống kiểm tra tồn kho và xử lý đơn trong transaction.
-- Dashboard hiển thị số liệu khác nhau theo vai trò đăng nhập.
 
 ---
 
-## Ví dụ luồng xử lý đơn hàng
-
-Ví dụ dữ liệu sau khi người dùng checkout thành công:
-
-```text
-=== ORDER SUMMARY ===
-Khách hàng      : user@watchstore.local
-Sản phẩm        : Rolex Submariner x1
-Tạm tính        : 25,000,000 VND
-Phí vận chuyển  : 50,000 VND
-Tổng thanh toán : 25,050,000 VND
-Mã đơn          : ORD-20260416093000-ABCD
-Trạng thái      : pending
-Thanh toán      : cod
-```
-
-Luồng này thể hiện quy trình nghiệp vụ cốt lõi: từ giỏ hàng -> tạo đơn -> lưu chi tiết ->
-cập nhật tồn kho -> theo dõi trạng thái đơn.
-
----
-
-## Cấu trúc thư mục
+## Cấu trúc thư mục dự án
 
 ```text
 Webbandongho moi/
-|
 |-- app/
-|   |-- Http/
-|   |   |-- Controllers/     # Xử lý nghiệp vụ (auth, sản phẩm, đơn hàng...)
-|   |   `-- Requests/        # Validate dữ liệu đầu vào
-|   `-- Models/              # User, Product, Order, Category, Brand...
-|-- database/
-|   |-- migrations/          # Lược đồ CSDL
-|   `-- seeders/             # Dữ liệu mẫu (admin/user)
-|-- resources/views/         # Blade templates theo từng module
-|-- routes/web.php           # Định nghĩa route web
-|-- public/                  # Entry point + assets tĩnh
-|-- storage/                 # logs, cache, templates xuất báo cáo
-|-- webbandongho.sql         # SQL dump dữ liệu mẫu
-|-- artisan
-|-- composer.json
+|   |-- Http/Controllers/    # Điều hướng logic (Cart, Order, Product, AI...)
+|   `-- Models/              # Thực thể dữ liệu (Product, Order, Customer...)
+|-- database/                # Lược đồ database và dữ liệu mẫu
+|-- resources/views/         # Giao diện Blade (Layout master, components)
+|-- public/
+|   |-- images/              # Banner danh mục, QR thanh toán tĩnh
+|   `-- storage/             # Ảnh sản phẩm/thương hiệu (link từ storage)
+|-- storage/app/public/      # Nơi lưu trữ ảnh vật lý thực tế
+|-- webbandongho.sql         # Database backup đầy đủ dữ liệu demo
 `-- README.md
 ```
 
 ---
 
-## Yêu cầu hệ thống
-
-- PHP 8.2 trở lên
-- Composer 2.x
-- MySQL/MariaDB (khuyến nghị dùng DB tên `webbandongho`)
-- Các extension PHP cơ bản cho Laravel (`mbstring`, `openssl`, `pdo_mysql`, `fileinfo`...)
-
-Cài đặt thư viện:
-
-```bash
-composer install
-```
-
----
-
-## Cách chạy
+## Hướng dẫn cài đặt và Chạy dự án
 
 ### 1) Chuẩn bị môi trường
+Yêu cầu: PHP >= 8.2, MySQL, Composer.
 
 ```bash
 composer install
@@ -152,33 +81,21 @@ copy .env.example .env
 php artisan key:generate
 ```
 
-Cấu hình kết nối DB trong `.env`:
+### 2) Cấu hình Database
+Tạo DB tên `webbandongho` trong MySQL, sau đó cập nhật file `.env`:
 
 ```env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
 DB_DATABASE=webbandongho
 DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-### 2) Chuẩn bị dữ liệu
+### 3) Khởi tạo dữ liệu
+- **Cách 1 (Khuyên dùng):** Import file `webbandongho.sql` vào MySQL để có đầy đủ sản phẩm, ảnh và cấu hình.
+- **Cách 2:** Chạy lệnh `php artisan migrate --seed` (Khởi tạo trắng).
 
-Chọn **một** trong hai cách:
-
-- Cách A (khuyến nghị để có dữ liệu demo): import file `webbandongho.sql`.
-- Cách B (khởi tạo trắng): chạy migrate + seed.
-
-```bash
-php artisan migrate
-php artisan db:seed
-```
-
-Lưu ý: nếu đã import `webbandongho.sql`, không nên chạy lại full migrate để tránh lỗi
-`table already exists`.
-
-### 3) Chuẩn bị storage và chạy server
+### 4) Kích hoạt hệ thống
+Quan trọng nhất để hiển thị ảnh sản phẩm:
 
 ```bash
 php artisan storage:link
@@ -187,97 +104,31 @@ php artisan serve
 
 Truy cập: `http://127.0.0.1:8000`
 
-Tài khoản mẫu (khi chạy seeder):
+---
 
-- Admin: admin01 / 123456@
-- User: `user`01 / 123456@
-
-Lưu ý thêm cho tính năng xuất báo cáo Excel:
-
-- Đặt file mẫu tại `storage/app/templates/File mẫu excel xuất dữ liệu.xlsx`.
-- Nếu không có file mẫu, route export sẽ báo lỗi.
-
-### 4) Chuyển dự án sang máy khác (không lỗi mất ảnh)
-
-- Ảnh upload được lưu tại `storage/app/public/products` và `storage/app/public/brands`.
-- Dự án đã có route fallback `/storage/{path}` nên vẫn đọc ảnh từ `storage/app/public` ngay cả khi thiếu symlink `public/storage`.
-- Dù vậy, vẫn nên chạy `php artisan storage:link` sau khi copy để tối ưu cách phục vụ file tĩnh.
-
-Checklist khi sang máy mới:
-
-```bash
-composer install
-copy .env.example .env
-php artisan key:generate
-php artisan storage:link
-php artisan serve
-```
-
-Nếu dùng Git để chuyển source:
-
-- Cần commit cả ảnh trong `storage/app/public/products` và `storage/app/public/brands` (project đã mở `.gitignore` cho 2 thư mục này).
-- Nếu chỉ import SQL mà không có file ảnh tương ứng trong `storage/app/public`, DB vẫn có đường dẫn ảnh nhưng ảnh sẽ không hiển thị.
+## Hướng dẫn khi di chuyển sang máy khác
+Để web hoạt động hoàn hảo trên máy mới mà không bị lỗi ảnh:
+1. Copy toàn bộ thư mục dự án (bao gồm cả thư mục `storage`).
+2. Chạy lệnh `composer install`.
+3. Chạy `php artisan storage:link` (Nếu dùng Windows, hãy xóa thư mục `public/storage` cũ trước khi chạy).
+4. Cập nhật `APP_URL` trong file `.env` nếu cổng chạy server thay đổi.
 
 ---
 
-## Các chức năng đã triển khai
-
-- Chức năng 1: Xác thực người dùng (đăng ký, đăng nhập, đăng xuất)
-- Chức năng 2: Dashboard theo vai trò (admin/user)
-- Chức năng 3: Quản lý danh mục, thương hiệu, sản phẩm (CRUD + xóa mềm/khôi phục)
-- Chức năng 4: Tìm kiếm, lọc, phân trang danh sách sản phẩm
-- Chức năng 5: Giỏ hàng, checkout, tạo đơn hàng và theo dõi đơn
-- Chức năng 6: Đánh giá sản phẩm theo từng sản phẩm trong đơn hoàn thành
-- Chức năng 7: Quản lý người dùng và cập nhật hồ sơ cá nhân
-- Chức năng 8: Thống kê doanh thu theo khoảng thời gian + xuất file Excel
-
-Các chức năng này bám sát các route và controller trong dự án Laravel hiện tại.
+## Tài khoản dùng thử (Dữ liệu mẫu)
+- **Quản trị viên:** `admin01` / `123456@`
+- **Khách hàng:** `user01` / `123456@`
 
 ---
 
-## Bối cảnh phát triển
-
-Kho mã nguồn này được phát triển theo định hướng:
-
-- Xây dựng bài toán thương mại điện tử quy mô nhỏ cho lĩnh vực đồng hồ
-- Thực hành kiến trúc MVC với Laravel
-- Thực hành quản trị dữ liệu, phân quyền và xử lý nghiệp vụ đơn hàng
-- Tạo nền tảng để mở rộng thêm tính năng trong đồ án/bài tập lớn
+## Công nghệ sử dụng
+- **Backend:** Laravel 11 (PHP 8.2+)
+- **Frontend:** Blade Template, CSS3 (Flexbox/Grid), JavaScript (Vanilla/Polling)
+- **Database:** MySQL
+- **Thư viện:** Maatwebsite/Excel (Xuất báo cáo), AI Integration (Hỗ trợ chatbot)
 
 ---
 
-## Hạn chế hiện tại
-
-- Chưa tích hợp cổng thanh toán online (VNPay/MoMo...)
-- Chưa có API riêng cho mobile app
-- Chưa có bộ test tự động đầy đủ cho toàn bộ chức năng
-- Tính năng export Excel phụ thuộc file mẫu đặt thủ công
-
----
-
-## Hướng phát triển
-
-- Tích hợp thanh toán trực tuyến và đối soát giao dịch
-- Xây dựng API REST/JSON phục vụ mobile frontend
-- Bổ sung test tự động (Feature/Unit) cho nghiệp vụ chính
-- Mở rộng báo cáo nâng cao (theo sản phẩm, thương hiệu, khách hàng)
-- Tối ưu hiệu năng truy vấn khi dữ liệu lớn
-
----
-
-## Giấy phép
-
-Hiện tại kho mã nguồn chưa đính kèm tệp `LICENSE` riêng.
-Khuyến nghị sử dụng cho mục đích học tập, nội bộ nhóm, hoặc bổ sung giấy phép phù hợp trước khi phát hành công khai.
-
----
-
-## Sử dụng học thuật và trích dẫn
-
-Kho mã nguồn này hướng tới:
-
-- Thực hành đồ án môn học về phát triển web
-- Trình diễn nghiệp vụ bán hàng và quản trị trên Laravel
-- Làm nền tảng mở rộng cho các đề tài thương mại điện tử
-- Nếu đã import sẵn dữ liệu từ file webbandongho.sql, có thể gặp lỗi bảng đã tồn tại khi chạy migrate.
-- Trong trường hợp đó, hãy kiểm tra trạng thái CSDL trước khi migrate toàn bộ.
+## Ghi chú tính năng Excel
+Tính năng xuất báo cáo yêu cầu file mẫu đặt tại đường dẫn:
+`storage/app/templates/File mẫu excel xuất dữ liệu.xlsx`
