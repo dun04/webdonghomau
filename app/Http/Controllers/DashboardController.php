@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Banner;
 use App\Models\Brand;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -17,20 +20,7 @@ class DashboardController extends Controller
 
     public function index(): View
     {
-        // Tự động tạo bảng banners nếu chưa có
-        if (!\Illuminate\Support\Facades\Schema::hasTable('banners')) {
-            \Illuminate\Support\Facades\Schema::create('banners', function ($table) {
-                $table->id();
-                $table->string('image_path');
-                $table->string('alt_text')->nullable();
-                $table->string('title')->nullable();
-                $table->string('subtitle')->nullable();
-                $table->string('link_url')->nullable();
-                $table->integer('order')->default(0);
-                $table->boolean('is_active')->default(true);
-                $table->timestamps();
-            });
-        }
+        $this->ensureHeroMediaSchema();
 
         $currentUser = Auth::user();
         $isAdmin = $currentUser instanceof User && $currentUser->isAdmin();
@@ -53,10 +43,14 @@ class DashboardController extends Controller
                     return $product;
                 });
 
-            $banners = [];
-            if (\Illuminate\Support\Facades\Schema::hasTable('banners')) {
-                $banners = \App\Models\Banner::orderBy('order')->get();
-            }
+            $introVideos = Banner::query()
+                ->whereNotNull('video_path')
+                ->orderByDesc('is_active')
+                ->orderBy('order')
+                ->orderBy('id')
+                ->get();
+
+            $currentIntroVideo = $introVideos->firstWhere('is_active', true) ?? $introVideos->first();
 
             return view('dashboard.index', [
                 'mode' => 'admin',
@@ -65,7 +59,8 @@ class DashboardController extends Controller
                 'total_revenue' => $totalRevenue,
                 'top_product' => $topProduct,
                 'new_products' => $newProducts,
-                'banners' => $banners,
+                'intro_videos' => $introVideos,
+                'current_intro_video' => $currentIntroVideo,
             ]);
         }
 
@@ -78,44 +73,41 @@ class DashboardController extends Controller
             ->orderByDesc('sold_quantity')
             ->orderByDesc('updated_at')
             ->take(self::HOME_HIGHLIGHT_LIMIT)
+            ->get();
+
+        $heroIntroVideos = Banner::query()
+            ->whereNotNull('video_path')
+            ->where('is_active', true)
+            ->orderBy('order')
+            ->orderBy('id')
             ->get()
+            ->map(fn (Banner $banner): array => [
+                'src' => asset('storage/' . ltrim((string) $banner->video_path, '/')),
+                'type' => $this->resolveVideoMimeType((string) $banner->video_path),
+                'tagline' => trim((string) ($banner->subtitle ?: 'Bộ sưu tập cao cấp 2026')),
+                'title' => trim((string) ($banner->title ?: 'KIỆT TÁC THỜI GIAN')),
+                'description' => trim((string) ($banner->description ?: 'Khám phá thế giới đồng hồ thượng lưu, nơi mỗi chi tiết là một kiệt tác nghệ thuật, định nghĩa lại khái niệm về thời gian và đẳng cấp.')),
+            ])
             ->values()
-            ->map(function (Product $product, int $index): array {
-                return [
-                    'slug' => (string) $product->slug,
-                    'name' => (string) $product->name,
-                    'category' => (string) ($product->category?->name ?? 'Chưa phân loại'),
-                    'price' => (float) $product->price,
-                    'status' => $this->resolveStatusLabel($product),
-                    'accent' => self::PRODUCT_ACCENTS[$index % count(self::PRODUCT_ACCENTS)],
-                    'stock' => (int) $product->stock,
-                    'sold_quantity' => (int) ($product->sold_quantity ?? 0),
-                    'image' => $this->resolveImagePath($product->image),
-                    'avg_rating' => (float) ($product->avg_rating ?? 0),
-                    'reviews_count' => (int) ($product->reviews_count ?? 0),
-                ];
-            });
+            ->all();
 
-        $dbBanners = collect();
-        if (\Illuminate\Support\Facades\Schema::hasTable('banners')) {
-            $dbBanners = \App\Models\Banner::where('is_active', true)->orderBy('order')->get();
-        }
-
-        $heroBanners = [];
-
-        if ($dbBanners->isEmpty()) {
-            $heroBanners = [
-                ['src' => '/images/banner1.jpg', 'alt' => 'Banner đồng hồ nam thời trang'],
-                ['src' => '/images/banner2.jpg', 'alt' => 'Banner đồng hồ nam hiện đại'],
-                ['src' => '/images/banner3.jpg', 'alt' => 'Banner đồng hồ cao cấp'],
+        if ($heroIntroVideos === []) {
+            $heroIntroVideos = [
+                [
+                    'src' => asset('videos/home-hero.mp4'),
+                    'type' => 'video/mp4',
+                    'tagline' => 'Bộ sưu tập cao cấp 2026',
+                    'title' => 'KIỆT TÁC THỜI GIAN',
+                    'description' => 'Khám phá thế giới đồng hồ thượng lưu, nơi mỗi chi tiết là một kiệt tác nghệ thuật, định nghĩa lại khái niệm về thời gian và đẳng cấp.',
+                ],
+                [
+                    'src' => asset('videos/home-hero-rolex.mp4'),
+                    'type' => 'video/mp4',
+                    'tagline' => 'Đẳng cấp cho mọi khoảnh khắc',
+                    'title' => 'TỪNG NHỊP TỪNG CHẤT',
+                    'description' => 'Những mẫu đồng hồ biểu tượng dành cho người theo đuổi độ chính xác, phong cách và dấu ấn riêng trong từng khoảnh khắc.',
+                ],
             ];
-        } else {
-            foreach ($dbBanners as $b) {
-                $heroBanners[] = [
-                    'src' => asset('storage/' . $b->image_path),
-                    'alt' => $b->title ?? 'Watch Store Banner',
-                ];
-            }
         }
 
         $brandHighlights = Brand::query()
@@ -157,14 +149,62 @@ class DashboardController extends Controller
         $userOrderCount = (clone $userOrderQuery)->count();
         $userSpent = (float) (clone $userOrderQuery)->sum('total');
 
-        return view('dashboard.index', [
+        return view('landing.index', [
             'mode' => 'user',
-            'hero_banners' => $heroBanners,
+            'hero_intro_videos' => $heroIntroVideos,
             'dashboard_products' => $dashboardProducts,
             'brand_highlights' => $brandHighlights,
             'user_order_count' => $userOrderCount,
             'user_spent' => $userSpent,
         ]);
+    }
+
+    private function ensureHeroMediaSchema(): void
+    {
+        if (! Schema::hasTable('banners')) {
+            Schema::create('banners', function (Blueprint $table): void {
+                $table->id();
+                $table->string('image_path');
+                $table->string('video_path')->nullable();
+                $table->string('alt_text')->nullable();
+                $table->string('title')->nullable();
+                $table->string('subtitle')->nullable();
+                $table->text('description')->nullable();
+                $table->string('link_url')->nullable();
+                $table->integer('order')->default(0);
+                $table->boolean('is_active')->default(true);
+                $table->timestamps();
+            });
+
+            return;
+        }
+
+        $missingVideoPath = ! Schema::hasColumn('banners', 'video_path');
+        $missingDescription = ! Schema::hasColumn('banners', 'description');
+
+        if (! $missingVideoPath && ! $missingDescription) {
+            return;
+        }
+
+        Schema::table('banners', function (Blueprint $table) use ($missingVideoPath, $missingDescription): void {
+            if ($missingVideoPath) {
+                $table->string('video_path')->nullable()->after('image_path');
+            }
+
+            if ($missingDescription) {
+                $table->text('description')->nullable()->after('subtitle');
+            }
+        });
+    }
+
+    private function resolveVideoMimeType(string $videoPath): string
+    {
+        return match (strtolower(pathinfo($videoPath, PATHINFO_EXTENSION))) {
+            'webm' => 'video/webm',
+            'mov', 'qt' => 'video/quicktime',
+            'ogg', 'ogv' => 'video/ogg',
+            default => 'video/mp4',
+        };
     }
 
     private function resolveStatusLabel(Product $product): string

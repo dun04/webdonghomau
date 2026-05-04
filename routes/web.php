@@ -6,6 +6,7 @@ use App\Http\Controllers\BrandController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReportController;
@@ -35,18 +36,7 @@ Route::post('ai/chat', [AiChatController::class, 'chat'])->name('ai.chat');
 
 Route::middleware('auth')->group(function (): void {
     Route::post('banners', [App\Http\Controllers\BannerController::class, 'store'])->name('banners.store');
-    Route::delete('banners/{banner}', [App\Http\Controllers\BannerController::class, 'destroy'])->name('banners.destroy');
-    Route::post('banners/{banner}/toggle', [App\Http\Controllers\BannerController::class, 'toggle'])->name('banners.toggle');
-});
-
-Route::middleware('auth')->group(function (): void {
-    Route::get('cart', [CartController::class, 'index'])->name('cart.index');
-    Route::delete('banners/{banner}', [App\Http\Controllers\BannerController::class, 'destroy'])->name('banners.destroy');
-    Route::post('banners/{banner}/toggle', [App\Http\Controllers\BannerController::class, 'toggle'])->name('banners.toggle');
-});
-
-Route::middleware('auth')->group(function (): void {
-    Route::post('banners', [App\Http\Controllers\BannerController::class, 'store'])->name('banners.store');
+    Route::put('banners/{banner}', [App\Http\Controllers\BannerController::class, 'update'])->name('banners.update');
     Route::delete('banners/{banner}', [App\Http\Controllers\BannerController::class, 'destroy'])->name('banners.destroy');
     Route::post('banners/{banner}/toggle', [App\Http\Controllers\BannerController::class, 'toggle'])->name('banners.toggle');
 });
@@ -71,9 +61,12 @@ Route::middleware('auth')->group(function (): void {
 	Route::put('profile', [UserController::class, 'updateProfile'])->name('profile.update');
 
 	Route::resource('orders', OrderController::class)->except(['destroy']);
+	Route::get('orders-pending-count', [OrderController::class, 'countPending'])->name('orders.pending-count');
 	Route::post('orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
 	Route::get('orders/{order}/payment-qr', [CartController::class, 'paymentQr'])->name('orders.payment-qr');
 	Route::get('orders/{order}/check-status', [CartController::class, 'checkStatus'])->name('orders.check-status');
+	Route::get('notifications/latest', [NotificationController::class, 'getLatest'])->name('notifications.latest');
+	Route::post('notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
 	Route::post('orders/{order}/auto-confirm', [CartController::class, 'autoConfirm'])->name('orders.auto-confirm');
 	Route::post('orders/{order}/items/{item}/review', [OrderController::class, 'submitReview'])->name('orders.items.review');
 	Route::get('reviews', [ReviewController::class, 'index'])->name('reviews.index');

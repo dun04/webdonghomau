@@ -300,7 +300,7 @@
                 text = text.replace(downloadRegex, '');
 
                 // Xử lý các loại mã lệnh hiển thị nút bấm (Sản phẩm, Đơn hàng, Cập nhật)
-                const tagRegex = /\[(XEM_CHI_TIET|CAP_NHAT_DON|XEM_DON_HANG)\]\((.*?)\)/g;
+                const tagRegex = /\[(XEM_CHI_TIET|CAP_NHAT_DON|XEM_DON_HANG|DOWNLOAD_LINK|XEM_CHI_TIET_KH)\]\((.*?)\)/g;
                 let lastIndex = 0;
                 let match;
 
@@ -328,6 +328,13 @@
                     } else if (tagName === 'XEM_DON_HANG') {
                         btn.href = `{{ url('/orders') }}/${tagValue}`;
                         btn.textContent = 'Chi tiết đơn hàng 📋';
+                    } else if (tagName === 'DOWNLOAD_LINK') {
+                        const [downloadUrl, downloadLabel] = tagValue.split('|');
+                        btn.href = downloadUrl;
+                        btn.textContent = downloadLabel || 'Tải file Excel ↓';
+                    } else if (tagName === 'XEM_CHI_TIET_KH') {
+                        btn.href = `{{ url('/users') }}/${tagValue}/edit`;
+                        btn.textContent = 'Chi tiết khách hàng 👤';
                     }
 
                     bubble.appendChild(btn);

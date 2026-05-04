@@ -560,6 +560,106 @@
             backdrop-filter: blur(18px);
         }
 
+        .puzzle-wrapper {
+            margin-bottom: 50px;
+            padding: 30px 0;
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        .puzzle-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 200px);
+            grid-template-rows: repeat(2, 200px);
+            position: relative;
+            background: transparent;
+        }
+
+        .puzzle-grid .stat-card {
+            margin: 0;
+            padding: 0;
+            position: relative;
+            background: #111;
+            color: #fff;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: none;
+            overflow: visible; /* Quan trọng để mấu nối lồi ra ngoài */
+            z-index: 1;
+            transition: transform 0.3s ease, background 0.3s ease;
+        }
+
+        .puzzle-grid .stat-card:hover {
+            transform: scale(1.05);
+            z-index: 50;
+            background: #1a1a1a;
+            box-shadow: 0 10px 40px rgba(212, 166, 63, 0.3);
+        }
+
+        .pz-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            z-index: 10;
+        }
+
+        .pz-icon { font-size: 32px; margin-bottom: 8px; }
+        .pz-label { font-size: 11px; font-weight: 800; text-transform: uppercase; color: #888; }
+        .pz-value { font-size: 28px; font-weight: 700; color: var(--primary); font-family: 'Space Grotesk', sans-serif; }
+
+        /* Hiệu ứng mấu nối - Puzzle Tabs */
+        .puzzle-grid .stat-card::before,
+        .puzzle-grid .stat-card::after {
+            content: '';
+            position: absolute;
+            background: inherit;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            z-index: 5;
+        }
+
+        /* Mảnh 1 (Trái-Trên): Lồi Phải, Lồi Dưới */
+        .pz-1 { border-radius: 25px 5px 5px 5px; }
+        .pz-1::before { right: -22px; top: 50%; transform: translateY(-50%); } /* Lồi Phải */
+        .pz-1::after { bottom: -22px; left: 50%; transform: translateX(-50%); } /* Lồi Dưới */
+
+        /* Mảnh 2 (Phải-Trên): Lõm Trái (che bằng mấu của mảnh 1), Lồi Dưới */
+        .pz-2 { border-radius: 5px 25px 5px 5px; }
+        .pz-2::after { bottom: -22px; left: 50%; transform: translateX(-50%); } /* Lồi Dưới */
+        /* Tạo vết lõm Trái cho mảnh 2 */
+        .pz-2::before {
+            content: ''; position: absolute; left: -22px; top: 50%; transform: translateY(-50%);
+            width: 44px; height: 44px; border-radius: 50%; background: #000; /* Màu nền web để tạo vết cắt */
+            z-index: 0; pointer-events: none;
+        }
+
+        /* Mảnh 3 (Trái-Dưới): Lõm Trên, Lồi Phải */
+        .pz-3 { border-radius: 5px 5px 5px 25px; }
+        .pz-3::after { right: -22px; top: 50%; transform: translateY(-50%); } /* Lồi Phải */
+        /* Tạo vết lõm Trên cho mảnh 3 */
+        .pz-3::before {
+            content: ''; position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
+            width: 44px; height: 44px; border-radius: 50%; background: #000;
+            z-index: 0; pointer-events: none;
+        }
+
+        /* Mảnh 4 (Phải-Dưới): Lõm Trái, Lõm Trên */
+        .pz-4 { border-radius: 5px 5px 25px 5px; }
+        .pz-4::before {
+            content: ''; position: absolute; left: -22px; top: 50%; transform: translateY(-50%);
+            width: 44px; height: 44px; border-radius: 50%; background: #000;
+            z-index: 0;
+        }
+        .pz-4::after {
+            content: ''; position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
+            width: 44px; height: 44px; border-radius: 50%; background: #000;
+            z-index: 0;
+        }
+
         .stat-card {
             padding: 20px;
         }

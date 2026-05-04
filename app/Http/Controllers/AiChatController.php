@@ -237,7 +237,44 @@ class AiChatController extends Controller
 
     private function handleAdminRequest(string $message): ?string
     {
-        // 1. Tra cứu đích danh mã đơn hàng (ORD-...)
+        $lowerMsg = mb_strtolower(trim($message));
+
+        // 1. Tra cứu khách hàng/người dùng (VD: user01, admin, hoặc tên riêng)
+        // Nếu tin nhắn là một từ đơn, không chứa dấu cách và có độ dài từ 3 ký tự trở lên
+        if (!Str::contains($lowerMsg, ' ') && strlen($lowerMsg) >= 3) {
+            // Tìm kiếm trong bảng User trước để lấy đúng ID tài khoản
+            $user = \App\Models\User::where('username', 'LIKE', "%$lowerMsg%")
+                ->orWhere('name', 'LIKE', "%$lowerMsg%")
+                ->orWhere('email', 'LIKE', "%$lowerMsg%")
+                ->first();
+
+            if ($user) {
+                // Sau đó tìm thông tin mua hàng trong bảng Customer dựa trên email hoặc phone
+                $customer = \App\Models\Customer::where('email', $user->email)
+                    ->orWhere('phone', $user->phone)
+                    ->first();
+
+                $orderCount = 0;
+                $totalSpent = 0;
+
+                if ($customer) {
+                    $orderCount = \App\Models\Order::where('customer_id', $customer->id)->count();
+                    $totalSpent = \App\Models\Order::where('customer_id', $customer->id)->where('status', 'completed')->sum('total');
+                }
+
+                $roleLabel = $user->role === 'admin' ? 'Quản trị viên 🔑' : 'Khách hàng 👤';
+
+                return "🔍 **Tìm thấy tài khoản:**\n" .
+                       "- **Họ tên:** {$user->name}\n" .
+                       "- **Username:** {$user->username}\n" .
+                       "- **Email:** {$user->email}\n" .
+                       "- **Vai trò:** {$roleLabel}\n" .
+                       "- **Giao dịch:** Đã đặt {$orderCount} đơn. Tổng chi tiêu: " . number_format($totalSpent, 0, ',', '.') . " VND\n" .
+                       "[XEM_CHI_TIET_KH](" . $user->id . ")";
+            }
+        }
+
+        // 2. Tra cứu đích danh mã đơn hàng (ORD-...)
         if (preg_match('/(ORD-[0-9A-Z-]+)/i', $message, $matches)) {
             $orderNumber = strtoupper($matches[1]);
             $order = \App\Models\Order::where('order_number', $orderNumber)->with(['customer', 'items.product'])->first();
@@ -276,18 +313,22 @@ class AiChatController extends Controller
 
         // 2. Tra cứu danh sách đơn hàng theo trạng thái và thời gian
         $lowerMsg = mb_strtolower($message);
-        if (Str::contains($lowerMsg, ['đơn hàng', 'đơn chờ', 'đơn đã xong', 'đơn hoàn thành', 'đơn chưa xử lý', 'đơn chưa hoàn thành'])) {
+        // Kiểm tra nếu có từ khóa về đơn hàng
+        $isOrderQuery = Str::contains($lowerMsg, ['đơn', 'order', 'đơn hàng']);
+        $hasStatusKeyword = Str::contains($lowerMsg, ['chưa', 'xong', 'mới', 'chờ', 'hủy', 'hoàn thành', 'xử lý']);
+
+        if ($isOrderQuery && $hasStatusKeyword) {
             $query = \App\Models\Order::query()->with('customer');
             $status = null;
             $statusLabel = 'tất cả';
-            $days = 30; // Mặc định 30 ngày nếu không nói rõ
+            $days = 30;
             $timeLabel = '30 ngày qua';
 
-            // Xác định trạng thái
-            if (Str::contains($lowerMsg, ['chờ xử lý', 'chưa xử lý', 'đơn chờ', 'chưa hoàn thành'])) {
+            // Nhận diện trạng thái cực kỳ linh hoạt
+            if (Str::contains($lowerMsg, ['chờ', 'chưa xử lý', 'mới', 'chưa xong'])) {
                 $status = 'pending';
-                $statusLabel = 'chờ xử lý';
-            } elseif (Str::contains($lowerMsg, ['đã hoàn thành', 'hoàn thành', 'đã xong'])) {
+                $statusLabel = 'đang chờ';
+            } elseif (Str::contains($lowerMsg, ['hoàn thành', 'xong', 'đã xong', 'đã giao'])) {
                 $status = 'completed';
                 $statusLabel = 'đã hoàn thành';
             }
@@ -325,28 +366,53 @@ class AiChatController extends Controller
             return $reply;
         }
 
-        // 3. Tra cứu mua hàng của người dùng (Mở rộng từ khóa và khoảng thời gian)
-        if (preg_match('/(?:dữ liệu mua hàng|lịch sử mua hàng|đơn hàng|mua những gì|đã mua).*?(?:của|cho|user)\s+([a-zA-Z0-9_-]+)/i', $message, $matches)) {
-            $username = $matches[1];
+        // 3. Xuất báo cáo Excel hệ thống hoặc theo khách hàng/User
+        if (preg_match('/(xuất|xuat|tải|tai|export).*?(excel|báo cáo|bao cao)/i', $message)) {
+            $range = '1m';
+            $label = '1 tháng qua';
+            $customerId = null;
+            $customerLabel = '';
 
-            // Tìm kiếm khách hàng (Customer) có tên hoặc email khớp với từ khóa
-            $customer = \App\Models\Customer::where('name', 'LIKE', "%$username%")
-                ->orWhere('email', 'LIKE', "%$username%")
-                ->first();
+            // Xác định thời gian
+            if (Str::contains($message, ['7 ngày', '7 ngay', '1 tuần', '1 tuan', '7d'])) {
+                $range = '7d';
+                $label = '7 ngày qua';
+            } elseif (Str::contains($message, ['3 tháng', '3 thang', '3m'])) {
+                $range = '3m';
+                $label = '3 tháng qua';
+            } elseif (Str::contains($message, ['1 năm', '1 nam', '1y'])) {
+                $range = '1y';
+                $label = '1 năm qua';
+            }
 
-            if (!$customer) {
-                // Nếu không thấy trong Customer, thử tìm trong bảng User (Tài khoản)
-                $user = \App\Models\User::where('username', 'LIKE', "%$username%")
-                    ->orWhere('name', 'LIKE', "%$username%")
-                    ->first();
+            // Xác định khách hàng/người dùng nếu có
+            if (preg_match('/(?:của|cho|user)\s+([a-zA-Z0-9_-]+)/i', $message, $userMatches)) {
+                $keyword = $userMatches[1];
+                $customer = $this->resolveCustomerFromAdminKeyword($keyword);
 
-                if ($user) {
-                    $customer = \App\Models\Customer::where('email', $user->email)->first();
+                if ($customer) {
+                    $customerId = $customer->id;
+                    $customerLabel = " của khách hàng **{$customer->name}**";
+                } else {
+                    return "Không tìm thấy khách hàng hoặc tài khoản nào khớp với từ khóa **{$keyword}** để xuất Excel.";
                 }
             }
 
+            $url = route('reports.export', array_filter([
+                'range' => $range,
+                'customer_id' => $customerId,
+            ]));
+
+            return "✅ Tôi đang tiến hành xuất báo cáo Excel cho **$label**$customerLabel...\n🚀 File sẽ được tải xuống tự động trong giây lát.\n\n[DOWNLOAD_AUTO]($url)\n[DOWNLOAD_LINK]($url|Tải báo cáo Excel ↓)";
+        }
+
+        // 4. Tra cứu mua hàng của người dùng (Mở rộng từ khóa và khoảng thời gian)
+        if (preg_match('/(?:dữ liệu mua hàng|lịch sử mua hàng|đơn hàng|mua những gì|đã mua).*?(?:của|cho|user)\s+([a-zA-Z0-9_-]+)/i', $message, $matches)) {
+            $keyword = $matches[1];
+            $customer = $this->resolveCustomerFromAdminKeyword($keyword);
+
             if (!$customer) {
-                return "Hệ thống không tìm thấy dữ liệu khách hàng nào liên quan đến '$username'. Vui lòng kiểm tra lại tên khách hàng trên đơn hàng.";
+                return "Hệ thống không tìm thấy dữ liệu khách hàng nào liên quan đến '$keyword'. Vui lòng kiểm tra lại tên khách hàng trên đơn hàng.";
             }
 
             $query = \App\Models\Order::where('customer_id', $customer->id)->with('items.product');
@@ -359,15 +425,20 @@ class AiChatController extends Controller
                 try {
                     $startStr = $dateMatches[1];
                     $endStr = $dateMatches[2];
-                    if (!str_contains($startStr, '/20')) $startStr .= '/' . date('Y');
-                    if (!str_contains($endStr, '/20')) $endStr .= '/' . date('Y');
+                    if (!str_contains($startStr, '/20')) {
+                        $startStr .= '/' . date('Y');
+                    }
+                    if (!str_contains($endStr, '/20')) {
+                        $endStr .= '/' . date('Y');
+                    }
 
                     $startDate = \Carbon\Carbon::createFromFormat('d/m/Y', $startStr)->startOfDay();
                     $endDate = \Carbon\Carbon::createFromFormat('d/m/Y', $endStr)->endOfDay();
                     $timeLabel = "từ ngày " . $startDate->format('d/m/Y') . " đến " . $endDate->format('d/m/Y');
-                } catch (\Exception $e) {}
+                } catch (\Exception $e) {
+                }
             } elseif (preg_match('/(\d+)\s*(?:tháng|m)/i', $message, $monthMatches)) {
-                $months = (int)$monthMatches[1];
+                $months = (int) $monthMatches[1];
                 $startDate = now()->subMonths($months);
                 $timeLabel = "trong $months tháng qua";
             }
@@ -380,12 +451,12 @@ class AiChatController extends Controller
 
             $reply = "📊 Dữ liệu mua hàng của **{$customer->name}** $timeLabel:\n";
             foreach ($orders as $order) {
-                $statusLabel = match(strtolower($order->status)) {
+                $statusLabel = match (strtolower($order->status)) {
                     'pending' => '⏳ Chờ xử lý',
                     'processing' => '📦 Đang xử lý',
                     'completed' => '✅ Hoàn thành',
                     'cancelled' => '❌ Đã hủy',
-                    default => $order->status
+                    default => $order->status,
                 };
                 $timeInfo = "({$order->created_at->format('d/m/Y H:i')})";
                 if (strtolower($order->status) === 'completed') {
@@ -394,48 +465,17 @@ class AiChatController extends Controller
 
                 $reply .= "- Đơn **#{$order->order_number}** $timeInfo: " . number_format($order->total, 0, ',', '.') . " đ - $statusLabel\n";
                 if ($order->items->isNotEmpty()) {
-                    $items = $order->items->map(fn($i) => "  + " . ($i->product->name ?? 'Sản phẩm') . " (x" . $i->quantity . ")")->implode("\n");
+                    $items = $order->items
+                        ->map(fn ($i) => "  + " . ($i->product->name ?? 'Sản phẩm') . " (x" . $i->quantity . ")")
+                        ->implode("\n");
                     $reply .= $items . "\n";
                 }
             }
+
             return $reply;
         }
 
-        // 2. Xuất báo cáo Excel hệ thống hoặc theo User
-        if (preg_match('/(xuất|tải|export).*?(excel|báo cáo)/i', $message)) {
-            $range = '1m';
-            $label = '1 tháng qua';
-            $userId = null;
-            $userName = '';
-
-            // Xác định thời gian
-            if (Str::contains($message, ['7 ngày', '1 tuần', '7d'])) {
-                $range = '7d';
-                $label = '7 ngày qua';
-            } elseif (Str::contains($message, ['3 tháng', '3m'])) {
-                $range = '3m';
-                $label = '3 tháng qua';
-            } elseif (Str::contains($message, ['1 năm', '1y'])) {
-                $range = '1y';
-                $label = '1 năm qua';
-            }
-
-            // Xác định User nếu có
-            if (preg_match('/(?:của|cho|user)\s+([a-zA-Z0-9_-]+)/i', $message, $userMatches)) {
-                $username = $userMatches[1];
-                $user = \App\Models\User::where('username', $username)->first();
-                if ($user) {
-                    $userId = $user->id;
-                    $userName = " của người dùng **$username ($user->name)**";
-                }
-            }
-
-            $url = route('reports.export', array_filter(['range' => $range, 'user_id' => $userId]));
-
-            return "✅ Tôi đang tiến hành xuất báo cáo Excel cho **$label**$userName...\n🚀 File sẽ được tải xuống tự động trong giây lát.\n\n[DOWNLOAD_AUTO]($url)\n\nNếu trình duyệt không tự tải, bạn có thể [bấm vào đây để tải thủ công]($url).";
-        }
-
-        // 3. Tra cứu đơn hàng chưa xử lý
+        // 5. Tra cứu đơn hàng chưa xử lý
         if (Str::contains($message, ['đơn nào chưa xử lý', 'đơn hàng chưa xử lý', 'chưa xử lý', 'đơn chờ', 'chưa hoàn thành'])) {
             $pendingOrders = \App\Models\Order::where('status', 'pending')
                 ->with('customer')
@@ -454,26 +494,40 @@ class AiChatController extends Controller
             return $reply;
         }
 
-        // 4. Tra cứu đơn hàng đã hoàn thành
-        if (Str::contains($message, ['đơn đã hoàn thành', 'tìm đơn đã hoàn thành', 'đã hoàn thành', 'đơn xong'])) {
-            $completedOrders = \App\Models\Order::where('status', 'completed')
-                ->with('customer')
-                ->latest()
-                ->take(5)
-                ->get();
+        return null;
+    }
 
-            if ($completedOrders->isEmpty()) {
-                return "Hiện tại chưa có đơn hàng nào ở trạng thái đã hoàn thành.";
-            }
+    private function resolveCustomerFromAdminKeyword(string $keyword): ?\App\Models\Customer
+    {
+        $keyword = trim($keyword);
 
-            $reply = "Đây là " . $completedOrders->count() . " đơn hàng đã hoàn thành gần nhất:\n";
-            foreach ($completedOrders as $order) {
-                $reply .= "- **#{$order->order_number}**: " . ($order->customer->name ?? 'Khách lẻ') . " - " . number_format($order->total, 0, ',', '.') . " VND [XEM_DON_HANG](" . $order->id . ")\n";
-            }
-            return $reply;
+        if ($keyword === '') {
+            return null;
         }
 
-        return null;
+        $customer = \App\Models\Customer::query()
+            ->where('name', 'LIKE', "%{$keyword}%")
+            ->orWhere('email', 'LIKE', "%{$keyword}%")
+            ->first();
+
+        if ($customer) {
+            return $customer;
+        }
+
+        $user = \App\Models\User::query()
+            ->where('username', 'LIKE', "%{$keyword}%")
+            ->orWhere('name', 'LIKE', "%{$keyword}%")
+            ->orWhere('email', 'LIKE', "%{$keyword}%")
+            ->first();
+
+        if (! $user) {
+            return null;
+        }
+
+        return \App\Models\Customer::query()
+            ->where('email', $user->email)
+            ->orWhere('name', 'LIKE', "%{$user->name}%")
+            ->first();
     }
 
     private function buildCatalogSnapshot(): Collection
@@ -1031,25 +1085,6 @@ class AiChatController extends Controller
                     'target' => $target,
                 ];
             }
-        }
-
-        // 4. Tra cứu đơn hàng đã hoàn thành
-        if (Str::contains($message, ['đơn đã hoàn thành', 'tìm đơn đã hoàn thành', 'đã hoàn thành', 'đơn xong'])) {
-            $completedOrders = \App\Models\Order::where('status', 'completed')
-                ->with('customer')
-                ->latest()
-                ->take(5)
-                ->get();
-
-            if ($completedOrders->isEmpty()) {
-                return "Hiện tại chưa có đơn hàng nào ở trạng thái đã hoàn thành.";
-            }
-
-            $reply = "Đây là " . $completedOrders->count() . " đơn hàng đã hoàn thành gần nhất:\n";
-            foreach ($completedOrders as $order) {
-                $reply .= "- **#{$order->order_number}**: " . ($order->customer->name ?? 'Khách lẻ') . " - " . number_format($order->total, 0, ',', '.') . " VND [XEM_DON_HANG](" . $order->id . ")\n";
-            }
-            return $reply;
         }
 
         return null;

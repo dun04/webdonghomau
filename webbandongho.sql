@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Apr 23, 2026 at 08:17 AM
+-- Generation Time: Apr 26, 2026 at 01:00 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -30,9 +30,11 @@ SET time_zone = "+00:00";
 CREATE TABLE `banners` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `image_path` varchar(255) NOT NULL,
+  `video_path` varchar(255) DEFAULT NULL,
   `alt_text` varchar(255) DEFAULT NULL,
   `title` varchar(255) DEFAULT NULL,
   `subtitle` varchar(255) DEFAULT NULL,
+  `description` text DEFAULT NULL,
   `link_url` varchar(255) DEFAULT NULL,
   `order` int(11) NOT NULL DEFAULT 0,
   `is_active` tinyint(1) NOT NULL DEFAULT 1,
@@ -44,10 +46,9 @@ CREATE TABLE `banners` (
 -- Dumping data for table `banners`
 --
 
-INSERT INTO `banners` (`id`, `image_path`, `alt_text`, `title`, `subtitle`, `link_url`, `order`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, 'banners/YAOe5HnQaUvm3b4nNIzsqOur2w8jlHHd4gQO0tet.jpg', NULL, 'Cập nhật bộ sưu tập đồng hồ mới nhất hiện nay', NULL, NULL, 1, 1, '2026-04-21 11:21:30', '2026-04-21 11:21:30'),
-(2, 'banners/fKv9bHJeQ60RtvcxEQxgVbuIL6TzIijCZe0Fv87y.webp', NULL, 'Bộ sưu tập đồng hồ đến từ xứ sở hoa anh đào', NULL, NULL, 2, 1, '2026-04-22 04:26:25', '2026-04-22 04:26:25'),
-(3, 'banners/10MwTVHFkpzdEWUvUjU3phhAl6w6xEXTfwuCQ0DW.webp', NULL, 'Đồng hồ chất lượng đáng từng đồng', NULL, NULL, 3, 1, '2026-04-22 04:27:44', '2026-04-22 04:27:44');
+INSERT INTO `banners` (`id`, `image_path`, `video_path`, `alt_text`, `title`, `subtitle`, `description`, `link_url`, `order`, `is_active`, `created_at`, `updated_at`) VALUES
+(4, 'intro-videos/rBJ3Rfm68U7PS6F2RZZGB70I1x9V1AxvfnmN890i.mp4', 'intro-videos/rBJ3Rfm68U7PS6F2RZZGB70I1x9V1AxvfnmN890i.mp4', NULL, 'Công nghê tương lai', 'Theo dõi sức khỏe hàng đầu', 'Hãng công nghệ đến từ Mỹ', NULL, 1, 1, '2026-04-26 01:33:21', '2026-04-26 01:49:55'),
+(5, 'intro-videos/YK1w1cKZvSVgo5IQafSy6vdalUtBKiJNKUrxIyFm.mp4', 'intro-videos/YK1w1cKZvSVgo5IQafSy6vdalUtBKiJNKUrxIyFm.mp4', NULL, 'Kiệt tác thời gian', 'Bộ sưu tập đẳng cấp vượt thời gian', '', NULL, 2, 1, '2026-04-26 01:33:56', '2026-04-26 01:33:56');
 
 -- --------------------------------------------------------
 
@@ -77,7 +78,7 @@ INSERT INTO `brands` (`id`, `name`, `slug`, `country`, `line`, `note`, `image`, 
 (1, 'Rolex', 'rolex', 'Thụy Sĩ', 'Luxury & Heritage', 'Bền bỉ, giữ giá tốt và nhận diện cao.', 'brands/O8IehwtvVrCv531BjNslWkjfarxKV0CrnSHNTg7C.webp', 'published', NULL, '2026-04-09 01:00:00', '2026-04-15 23:17:39'),
 (2, 'Tissot', 'tissot', 'Thụy Sĩ', 'Classic & Everyday', 'Thiết kế thanh lịch, hợp tầm giá trung cao.', 'brands/y4XPkN5j0ELamoBAi8XyylUlS2Ea5l0tMF3zqdA3.jpg', 'published', NULL, '2026-04-09 01:00:00', '2026-04-15 23:17:50'),
 (3, 'Apple', 'apple', 'Mỹ', 'Smart Wearables', 'Hệ sinh thái mạnh và theo dõi sức khỏe tốt.', 'brands/uuKqYEVgTMnkDTBIhvzS86I03dQLIqMPa8mOFaRt.jpg', 'published', NULL, '2026-04-09 01:00:00', '2026-04-15 23:17:57'),
-(4, 'Casio', 'casio', 'Nhật Bản', 'Reliable & Functional', 'Thương hiệu quốc dân, đa dạng mẫu mã và siêu bền.', 'brands/jvdPeZcCMncejkP86CF8fm46v9BtdOSfVsljys1Q.jpg', 'published', NULL, '2026-04-15 18:00:00', '2026-04-21 12:01:10'),
+(4, 'Casio', 'casio', 'Nhật Bản', 'Reliable & Functional', 'Thương hiệu quốc dân, đa dạng mẫu mã và siêu bền.', 'brands/jvdPeZcCMncejkP86CF8fm46v9BtdOSfVsljys1Q.jpg', 'published', NULL, '2026-04-15 18:00:00', '2026-04-26 01:48:42'),
 (5, 'Seiko', 'seiko', 'Nhật Bản', 'Precision & Innovation', 'Tinh hoa đồng hồ cơ Nhật Bản.', 'brands/b8EVd11YvEsedhX7denuy3PwIepSPE4mabjL3r4Z.png', 'published', NULL, '2026-04-15 18:00:00', '2026-04-21 12:01:50'),
 (6, 'Hublot', 'hublot', 'Thụy Sĩ', 'Fusion & Modern Luxury', 'Phong cách thể thao xa xỉ, sáng tạo.', 'brands/h5oCUnsbYwV1HGq4mpudQvVs60gSISx2HH5In04W.jpg', 'published', NULL, '2026-04-15 18:00:00', '2026-04-21 12:02:27');
 
@@ -106,7 +107,23 @@ INSERT INTO `carts` (`id`, `user_id`, `customer_id`, `status`, `note`, `deleted_
 (1, 4, NULL, 'active', NULL, '2026-04-22 04:47:55', '2026-04-22 04:45:57', '2026-04-22 04:47:55'),
 (2, 4, NULL, 'active', NULL, '2026-04-22 05:13:58', '2026-04-22 05:13:22', '2026-04-22 05:13:58'),
 (3, 4, NULL, 'active', NULL, '2026-04-22 05:22:22', '2026-04-22 05:14:16', '2026-04-22 05:22:22'),
-(4, 4, NULL, 'active', NULL, '2026-04-22 06:22:48', '2026-04-22 06:22:39', '2026-04-22 06:22:48');
+(4, 4, NULL, 'active', NULL, '2026-04-22 06:22:48', '2026-04-22 06:22:39', '2026-04-22 06:22:48'),
+(5, 4, NULL, 'active', NULL, '2026-04-25 23:33:28', '2026-04-25 23:33:03', '2026-04-25 23:33:28'),
+(6, 4, NULL, 'active', NULL, '2026-04-26 02:20:32', '2026-04-26 02:20:25', '2026-04-26 02:20:32'),
+(7, 4, NULL, 'active', NULL, '2026-04-26 02:27:36', '2026-04-26 02:20:37', '2026-04-26 02:27:36'),
+(8, 4, NULL, 'active', NULL, '2026-04-26 02:27:46', '2026-04-26 02:27:40', '2026-04-26 02:27:46'),
+(9, 4, NULL, 'active', NULL, '2026-04-26 02:27:56', '2026-04-26 02:27:50', '2026-04-26 02:27:56'),
+(10, 4, NULL, 'active', NULL, '2026-04-26 02:28:27', '2026-04-26 02:28:00', '2026-04-26 02:28:27'),
+(11, 4, NULL, 'active', NULL, '2026-04-26 02:34:25', '2026-04-26 02:30:11', '2026-04-26 02:34:25'),
+(12, 4, NULL, 'active', NULL, '2026-04-26 02:35:27', '2026-04-26 02:34:38', '2026-04-26 02:35:27'),
+(13, 4, NULL, 'active', NULL, '2026-04-26 02:38:07', '2026-04-26 02:37:57', '2026-04-26 02:38:07'),
+(14, 4, NULL, 'active', NULL, '2026-04-26 02:40:24', '2026-04-26 02:40:08', '2026-04-26 02:40:24'),
+(15, 4, NULL, 'active', NULL, '2026-04-26 02:46:45', '2026-04-26 02:46:35', '2026-04-26 02:46:45'),
+(16, 4, NULL, 'active', NULL, '2026-04-26 02:58:06', '2026-04-26 02:53:51', '2026-04-26 02:58:06'),
+(17, 4, NULL, 'active', NULL, '2026-04-26 03:05:55', '2026-04-26 03:05:17', '2026-04-26 03:05:55'),
+(18, 4, NULL, 'active', NULL, '2026-04-26 03:06:22', '2026-04-26 03:06:04', '2026-04-26 03:06:22'),
+(19, 4, NULL, 'active', NULL, '2026-04-26 03:18:11', '2026-04-26 03:17:52', '2026-04-26 03:18:11'),
+(20, 4, NULL, 'active', NULL, NULL, '2026-04-26 03:37:23', '2026-04-26 03:37:23');
 
 -- --------------------------------------------------------
 
@@ -124,6 +141,13 @@ CREATE TABLE `cart_items` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `cart_items`
+--
+
+INSERT INTO `cart_items` (`id`, `cart_id`, `product_id`, `quantity`, `unit_price`, `line_total`, `created_at`, `updated_at`) VALUES
+(20, 20, 32, 1, 4200000.00, 4200000.00, '2026-04-26 03:37:23', '2026-04-26 03:37:23');
 
 -- --------------------------------------------------------
 
@@ -149,7 +173,7 @@ CREATE TABLE `categories` (
 --
 
 INSERT INTO `categories` (`id`, `name`, `slug`, `image`, `description`, `banner`, `status`, `deleted_at`, `created_at`, `updated_at`) VALUES
-(1, 'Đồng hồ nam', 'dong-ho-nam', 'categories/VILBVESKxJUpzIV9jhqRmEr2CY3M16C0YOgPXz2Z.jpg', 'Danh mục đồng hồ nam', 'categories/DQsulzBAe3LFCQNvDb22neTu8Ph3z3ZPofEI3Rke.jpg', 'published', NULL, '2026-04-09 01:00:00', '2026-04-21 11:04:30'),
+(1, 'Đồng hồ nam', 'dong-ho-nam', 'categories/VILBVESKxJUpzIV9jhqRmEr2CY3M16C0YOgPXz2Z.jpg', 'Danh mục đồng hồ nam', 'categories/DQsulzBAe3LFCQNvDb22neTu8Ph3z3ZPofEI3Rke.jpg', 'published', NULL, '2026-04-09 01:00:00', '2026-04-26 01:48:55'),
 (2, 'Đồng hồ nữ', 'dong-ho-nu', 'categories/wY2ullPc8p2R0Kut8JhLd5eCgJk5gAa7xDYoXO5b.jpg', 'Danh mục đồng hồ nữ', 'categories/yUmgqrvOwEqeqPWQAYPIpVQC96ininvHChizWA8p.jpg', 'published', NULL, '2026-04-09 01:00:00', '2026-04-21 11:01:36'),
 (3, 'Đồng hồ thông minh', 'dong-ho-thong-minh', 'categories/SM4myRwGfnWneHYPqW6jqBpHADmYBZMxo2q5iN2B.webp', 'Danh mục smartwatch', 'categories/CSAVNcJHbTCkt6BSgXUX01mkefuHgLnCsxutZq0k.jpg', 'published', NULL, '2026-04-09 01:00:00', '2026-04-21 11:07:42');
 
@@ -196,7 +220,43 @@ CREATE TABLE `migrations` (
 --
 
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
-(1, '2026_04_21_164030_add_image_to_categories_table', 1);
+(1, '2026_04_21_164030_add_image_to_categories_table', 1),
+(2, '2026_04_26_120000_add_intro_video_fields_to_banners_table', 2),
+(3, '2026_04_26_101234_create_notifications_table', 3),
+(4, '2026_04_26_101403_add_payment_status_to_orders_table', 4);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `notifications`
+--
+
+CREATE TABLE `notifications` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `user_id` bigint(20) UNSIGNED NOT NULL,
+  `title` varchar(255) NOT NULL,
+  `message` text NOT NULL,
+  `type` varchar(255) NOT NULL DEFAULT 'info',
+  `is_read` tinyint(1) NOT NULL DEFAULT 0,
+  `link` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `notifications`
+--
+
+INSERT INTO `notifications` (`id`, `user_id`, `title`, `message`, `type`, `is_read`, `link`, `created_at`, `updated_at`) VALUES
+(1, 4, 'Cập nhật đơn hàng', 'Đơn hàng #ORD-20260426100622-1HMO của bạn đã được cập nhật sang trạng thái: Đang xử lý.', 'success', 1, 'http://127.0.0.1:8000/orders/13', '2026-04-26 03:14:49', '2026-04-26 03:14:51'),
+(2, 4, 'Cập nhật đơn hàng', 'Đơn hàng #ORD-20260426100622-1HMO của bạn đã được cập nhật sang trạng thái: Đang giao hàng.', 'success', 1, 'http://127.0.0.1:8000/orders/13', '2026-04-26 03:15:06', '2026-04-26 03:15:28'),
+(3, 4, 'Cập nhật đơn hàng', 'Đơn hàng #ORD-20260426100622-1HMO của bạn đã được cập nhật sang trạng thái: Đã hoàn thành.', 'success', 1, 'http://127.0.0.1:8000/orders/13', '2026-04-26 03:16:06', '2026-04-26 03:16:18'),
+(4, 4, 'Cập nhật đơn hàng', 'Đơn hàng #ORD-20260426100622-1HMO của bạn đã được cập nhật sang trạng thái: Chờ xử lý.', 'success', 1, 'http://127.0.0.1:8000/orders/13', '2026-04-26 03:16:33', '2026-04-26 03:16:44'),
+(5, 4, 'Cập nhật đơn hàng', 'Đơn hàng #ORD-20260426100622-1HMO của bạn đã được cập nhật sang trạng thái: Đang xử lý.', 'success', 1, 'http://127.0.0.1:8000/orders/13', '2026-04-26 03:16:57', '2026-04-26 03:17:20'),
+(6, 4, 'Cập nhật đơn hàng', 'Đơn hàng #ORD-20260426101811-WVST của bạn đã được cập nhật sang trạng thái: Đang xử lý.', 'success', 1, 'http://127.0.0.1:8000/orders/14', '2026-04-26 03:19:42', '2026-04-26 03:20:02'),
+(7, 4, 'Cập nhật đơn hàng', 'Đơn hàng #ORD-20260426101811-WVST của bạn đã được cập nhật sang trạng thái: Đang giao hàng.', 'success', 1, 'http://127.0.0.1:8000/orders/14', '2026-04-26 03:22:44', '2026-04-26 03:22:46'),
+(8, 1, 'Đơn hàng đã bị hủy', 'Khách hàng đã hủy đơn hàng #ORD-20260426100622-1HMO.', 'error', 0, 'http://127.0.0.1:8000/orders/13', '2026-04-26 03:23:14', '2026-04-26 03:23:14'),
+(9, 3, 'Đơn hàng đã bị hủy', 'Khách hàng đã hủy đơn hàng #ORD-20260426100622-1HMO.', 'error', 1, 'http://127.0.0.1:8000/orders/13', '2026-04-26 03:23:14', '2026-04-26 03:23:21');
 
 -- --------------------------------------------------------
 
@@ -213,6 +273,7 @@ CREATE TABLE `orders` (
   `total` decimal(12,2) NOT NULL DEFAULT 0.00,
   `status` varchar(255) NOT NULL DEFAULT 'pending',
   `payment_method` varchar(255) NOT NULL DEFAULT 'cod',
+  `payment_status` varchar(255) NOT NULL DEFAULT 'unpaid',
   `shipping_method` varchar(255) NOT NULL DEFAULT 'delivery',
   `shipping_city` varchar(255) DEFAULT NULL,
   `shipping_ward` varchar(255) DEFAULT NULL,
@@ -231,15 +292,21 @@ CREATE TABLE `orders` (
 -- Dumping data for table `orders`
 --
 
-INSERT INTO `orders` (`id`, `customer_id`, `order_number`, `subtotal`, `shipping_fee`, `total`, `status`, `payment_method`, `shipping_method`, `shipping_city`, `shipping_ward`, `shipping_street`, `shipping_note`, `pickup_store_choice`, `other_receiver_salutation`, `other_receiver_name`, `other_receiver_phone`, `deleted_at`, `created_at`, `updated_at`) VALUES
-(1, 1, 'ORD-20260409081000-ABCD', 285000000.00, 0.00, 285000000.00, 'completed', 'cod', 'delivery', 'ha_noi', 'Cầu Giấy', '123 Trần Duy Hưng', 'Giao giờ hành chính', NULL, NULL, NULL, NULL, NULL, '2026-04-09 01:15:00', '2026-04-09 01:15:00'),
-(2, 2, 'ORD-20260409082000-EFGH', 12900000.00, 50000.00, 12950000.00, 'completed', 'bank_transfer', 'pickup', NULL, NULL, NULL, NULL, '19 Đồng Khởi, Phường Sài Gòn, Thành phố Hồ Chí Minh', 'anh', 'Nguyen Van B', '0912345678', NULL, '2026-04-09 01:20:00', '2026-04-09 01:20:00'),
-(3, 3, 'ORD-20260421193845-2EIT', 4200000.00, 50000.00, 4250000.00, 'completed', 'bank_transfer', 'delivery', 'ha_noi', 'Phường Phú Thượng', '42 Phố Thượng Thụy', NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-21 12:38:45', '2026-04-21 12:39:15'),
-(4, 3, 'ORD-20260421194416-4HIE', 950000.00, 50000.00, 1000000.00, 'completed', 'bank_transfer', 'delivery', 'ca_mau', 'Phường Phú Thượng', '42 Phố Thượng Thụy', NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-21 12:44:16', '2026-04-21 12:46:13'),
-(5, 3, 'ORD-20260421195155-FOGL', 2100000.00, 50000.00, 2150000.00, 'pending', 'bank_transfer', 'delivery', 'dong_nai', 'Phường Phú Thượng', '42 Phố Thượng Thụy', NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-21 12:51:55', '2026-04-21 12:51:55'),
-(6, 3, 'ORD-20260422121358-IGRI', 4200000.00, 50000.00, 4250000.00, 'pending', 'bank_transfer', 'delivery', 'ha_noi', 'Phường Phú Thượng', 'Tay Ho', NULL, NULL, 'anh', 'Nguyễn Văn Dũng', '0383177944', NULL, '2026-04-22 05:13:58', '2026-04-22 05:13:58'),
-(7, 3, 'ORD-20260422122222-K2PI', 1200000.00, 50000.00, 1250000.00, 'cancelled', 'bank_transfer', 'delivery', 'ha_noi', 'Phường Phú Thượng', 'Tay Ho', NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-22 05:22:22', '2026-04-22 05:39:44'),
-(8, 3, 'ORD-20260422132248-YGJ6', 2100000.00, 50000.00, 2150000.00, 'pending', 'bank_transfer', 'delivery', 'ha_noi', 'Phường Phú Thượng', 'Tay Ho', NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-22 06:22:48', '2026-04-22 06:22:48');
+INSERT INTO `orders` (`id`, `customer_id`, `order_number`, `subtotal`, `shipping_fee`, `total`, `status`, `payment_method`, `payment_status`, `shipping_method`, `shipping_city`, `shipping_ward`, `shipping_street`, `shipping_note`, `pickup_store_choice`, `other_receiver_salutation`, `other_receiver_name`, `other_receiver_phone`, `deleted_at`, `created_at`, `updated_at`) VALUES
+(1, 1, 'ORD-20260409081000-ABCD', 285000000.00, 0.00, 285000000.00, 'completed', 'cod', 'unpaid', 'delivery', 'ha_noi', 'Cầu Giấy', '123 Trần Duy Hưng', 'Giao giờ hành chính', NULL, NULL, NULL, NULL, NULL, '2026-04-09 01:15:00', '2026-04-09 01:15:00'),
+(2, 2, 'ORD-20260409082000-EFGH', 12900000.00, 50000.00, 12950000.00, 'completed', 'bank_transfer', 'unpaid', 'pickup', NULL, NULL, NULL, NULL, '19 Đồng Khởi, Phường Sài Gòn, Thành phố Hồ Chí Minh', 'anh', 'Nguyen Van B', '0912345678', NULL, '2026-04-09 01:20:00', '2026-04-09 01:20:00'),
+(3, 3, 'ORD-20260421193845-2EIT', 4200000.00, 50000.00, 4250000.00, 'completed', 'bank_transfer', 'unpaid', 'delivery', 'ha_noi', 'Phường Phú Thượng', '42 Phố Thượng Thụy', NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-21 12:38:45', '2026-04-21 12:39:15'),
+(4, 3, 'ORD-20260421194416-4HIE', 950000.00, 50000.00, 1000000.00, 'completed', 'bank_transfer', 'unpaid', 'delivery', 'ca_mau', 'Phường Phú Thượng', '42 Phố Thượng Thụy', NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-21 12:44:16', '2026-04-21 12:46:13'),
+(5, 3, 'ORD-20260421195155-FOGL', 2100000.00, 50000.00, 2150000.00, 'pending', 'bank_transfer', 'unpaid', 'delivery', 'dong_nai', 'Phường Phú Thượng', '42 Phố Thượng Thụy', NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-21 12:51:55', '2026-04-21 12:51:55'),
+(6, 3, 'ORD-20260422121358-IGRI', 4200000.00, 50000.00, 4250000.00, 'pending', 'bank_transfer', 'unpaid', 'delivery', 'ha_noi', 'Phường Phú Thượng', 'Tay Ho', NULL, NULL, 'anh', 'Nguyễn Văn Dũng', '0383177944', NULL, '2026-04-22 05:13:58', '2026-04-22 05:13:58'),
+(7, 3, 'ORD-20260422122222-K2PI', 1200000.00, 50000.00, 1250000.00, 'cancelled', 'bank_transfer', 'unpaid', 'delivery', 'ha_noi', 'Phường Phú Thượng', 'Tay Ho', NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-22 05:22:22', '2026-04-22 05:39:44'),
+(8, 3, 'ORD-20260422132248-YGJ6', 2100000.00, 50000.00, 2150000.00, 'pending', 'bank_transfer', 'unpaid', 'delivery', 'ha_noi', 'Phường Phú Thượng', 'Tay Ho', NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-22 06:22:48', '2026-04-22 06:22:48'),
+(9, 3, 'ORD-20260426063328-HJWR', 4200000.00, 50000.00, 4250000.00, 'pending', 'bank_transfer', 'unpaid', 'delivery', 'ha_noi', 'Phường Phú Thượng', 'Tay Ho', NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-25 23:33:28', '2026-04-25 23:33:28'),
+(10, 3, 'ORD-20260426094024-5AXO', 4200000.00, 50000.00, 4250000.00, 'pending', 'cod', 'unpaid', 'delivery', 'ha_noi', 'Phường Phú Thượng', '42 Phố Thượng Thụy', NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-26 02:40:24', '2026-04-26 02:40:24'),
+(11, 3, 'ORD-20260426094645-6GSA', 2100000.00, 50000.00, 2150000.00, 'pending', 'cod', 'unpaid', 'delivery', 'ha_noi', 'Phường Phú Thượng', '42 Phố Thượng Thụy', NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-26 02:46:45', '2026-04-26 02:46:45'),
+(12, 3, 'ORD-20260426095806-GVCS', 3500000.00, 50000.00, 3550000.00, 'processing', 'bank_transfer', 'unpaid', 'delivery', 'ha_noi', 'Phường Phú Thượng', '42 Phố Thượng Thụy', NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-26 02:58:06', '2026-04-26 03:02:28'),
+(13, 3, 'ORD-20260426100622-1HMO', 4200000.00, 50000.00, 4250000.00, 'cancelled', 'bank_transfer', 'paid', 'delivery', 'ha_noi', 'Phường Phú Thượng', '42 Phố Thượng Thụy', NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-26 03:06:22', '2026-04-26 03:23:14'),
+(14, 3, 'ORD-20260426101811-WVST', 3500000.00, 50000.00, 3550000.00, 'shipping', 'cod', 'unpaid', 'delivery', 'ha_noi', 'Phường Phú Thượng', '42 Phố Thượng Thụy', NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-26 03:18:11', '2026-04-26 03:22:44');
 
 -- --------------------------------------------------------
 
@@ -270,7 +337,13 @@ INSERT INTO `order_items` (`id`, `order_id`, `product_id`, `quantity`, `unit_pri
 (5, 5, 40, 1, 2100000.00, 2100000.00, '2026-04-21 12:51:55', '2026-04-21 12:51:55'),
 (6, 6, 32, 1, 4200000.00, 4200000.00, '2026-04-22 05:13:58', '2026-04-22 05:13:58'),
 (7, 7, 33, 1, 1200000.00, 1200000.00, '2026-04-22 05:22:22', '2026-04-22 05:22:22'),
-(8, 8, 40, 1, 2100000.00, 2100000.00, '2026-04-22 06:22:48', '2026-04-22 06:22:48');
+(8, 8, 40, 1, 2100000.00, 2100000.00, '2026-04-22 06:22:48', '2026-04-22 06:22:48'),
+(9, 9, 32, 1, 4200000.00, 4200000.00, '2026-04-25 23:33:28', '2026-04-25 23:33:28'),
+(10, 10, 32, 1, 4200000.00, 4200000.00, '2026-04-26 02:40:24', '2026-04-26 02:40:24'),
+(11, 11, 40, 1, 2100000.00, 2100000.00, '2026-04-26 02:46:45', '2026-04-26 02:46:45'),
+(12, 12, 31, 1, 3500000.00, 3500000.00, '2026-04-26 02:58:06', '2026-04-26 02:58:06'),
+(13, 13, 32, 1, 4200000.00, 4200000.00, '2026-04-26 03:06:22', '2026-04-26 03:06:22'),
+(14, 14, 31, 1, 3500000.00, 3500000.00, '2026-04-26 03:18:11', '2026-04-26 03:18:11');
 
 -- --------------------------------------------------------
 
@@ -330,8 +403,8 @@ INSERT INTO `products` (`id`, `category_id`, `brand_id`, `name`, `slug`, `sku`, 
 (28, 3, 3, 'Apple Watch Series 10 Nike', 'apple-watch-series-10-nike', 'AWH-S10N-028', 13900000.00, 'Bản Nike tối ưu cho luyện tập.', 'products/8tgOIabvXY4UN0WMVcTJX4KexucTWoxWNGU2ORnV.webp', 'published', 26, NULL, '2026-04-09 01:37:00', '2026-04-14 03:38:43'),
 (29, 3, 3, 'Apple Watch SE 3', 'apple-watch-se-3', 'AWH-SE3-029', 8900000.00, 'Giá tốt, đủ tính năng cơ bản.', 'products/3bZ2GGpU7I5RlIkIJzcf6cRV7CcZg6Yjh7tHIGI0.webp', 'published', 32, NULL, '2026-04-09 01:38:00', '2026-04-14 03:37:49'),
 (30, 3, 3, 'Apple Watch Ultra 3', 'apple-watch-ultra-3', 'AWH-U3-030', 22900000.00, 'Dòng Ultra thế hệ mới cho nhu cầu chuyên sâu.', 'products/BxBOMqj0EiX2cVT6rgSU0sIgsyWj7VwCn7XYwr6B.png', 'published', 16, NULL, '2026-04-09 01:39:00', '2026-04-14 03:37:14'),
-(31, 1, 4, 'Casio G-Shock GA-2100', 'casio-g-shock-ga-2100', 'CAS-GS-031', 3500000.00, 'Thiết kế bát giác đặc trưng, siêu bền.', 'products/Awr8QheY7Fwl6bjVINrmI4M71BXCZiha9gRDbQ7l.jpg', 'published', 50, NULL, '2026-04-15 18:00:00', '2026-04-22 05:45:48'),
-(32, 1, 4, 'Casio Edifice EFR-552', 'casio-edifice-efr-552', 'CAS-ED-032', 4200000.00, 'Phong cách thể thao, lịch lãm.', 'products/gRLIhNK5b2kl15klwO5JuL8ZyOy7GteFDTChzXTL.webp', 'published', 28, NULL, '2026-04-15 18:00:00', '2026-04-22 05:46:12'),
+(31, 1, 4, 'Casio G-Shock GA-2100', 'casio-g-shock-ga-2100', 'CAS-GS-031', 3500000.00, 'Thiết kế bát giác đặc trưng, siêu bền.', 'products/Awr8QheY7Fwl6bjVINrmI4M71BXCZiha9gRDbQ7l.jpg', 'published', 48, NULL, '2026-04-15 18:00:00', '2026-04-26 03:18:11'),
+(32, 1, 4, 'Casio Edifice EFR-552', 'casio-edifice-efr-552', 'CAS-ED-032', 4200000.00, 'Phong cách thể thao, lịch lãm.', 'products/gRLIhNK5b2kl15klwO5JuL8ZyOy7GteFDTChzXTL.webp', 'published', 25, NULL, '2026-04-15 18:00:00', '2026-04-26 03:06:22'),
 (33, 1, 4, 'Casio Standard AE-1200', 'casio-standard-ae-1200', 'CAS-ST-033', 1200000.00, 'Đồng hồ \"World Time\" huyền thoại.', 'products/CMU2fnKj6O09VyedsRj1TDysSERa6UMRKyvRnLYc.webp', 'published', 99, NULL, '2026-04-15 18:00:00', '2026-04-22 05:47:04'),
 (34, 2, 4, 'Casio Baby-G BA-110', 'casio-baby-g-ba-110', 'CAS-BG-034', 3200000.00, 'Phiên bản nhỏ gọn cho nữ, cá tính.', 'products/67ZfsmmbUAqYEHtIGQ2cRAWuGXSZ7PcmOVYxpGai.webp', 'published', 40, NULL, '2026-04-15 18:00:00', '2026-04-22 05:47:31'),
 (35, 2, 4, 'Casio Sheen SHE-3043', 'casio-sheen-she-3043', 'CAS-SH-035', 5500000.00, 'Sang trọng với đá Swarovski.', 'products/GTciCYlvqvMsEFOnnx1r9fEy72nZqevb6IVgqkLe.webp', 'published', 15, NULL, '2026-04-15 18:00:00', '2026-04-22 05:48:11'),
@@ -339,7 +412,7 @@ INSERT INTO `products` (`id`, `category_id`, `brand_id`, `name`, `slug`, `sku`, 
 (37, 3, 4, 'Casio G-Squad GBD-200', 'casio-g-squad-gbd-200', 'CAS-GSQ-037', 4800000.00, 'Kết nối Bluetooth, hỗ trợ tập luyện.', 'products/ERIswWw4Oi4eXOgAEMOl3GRdom3W76tDzWYXwtER.webp', 'published', 25, NULL, '2026-04-15 18:00:00', '2026-04-22 05:49:44'),
 (38, 1, 4, 'Casio Pro Trek PRG-240', 'casio-pro-trek-prg-240', 'CAS-PT-038', 7500000.00, 'Đồng hồ leo núi chuyên dụng.', 'products/AneI5aj4Ni4NsC0KXCTm3Xc4m8qQFQy6ZGc0llYP.webp', 'published', 12, NULL, '2026-04-15 18:00:00', '2026-04-22 05:50:08'),
 (39, 2, 4, 'Casio LRW-200H', 'casio-lrw-200h', 'CAS-LRW-039', 850000.00, 'Đồng hồ nữ năng động, chống nước 100m.', 'products/ZAEe34qdQ8VzinxOJaFqZGJXgY2SA5zPtYgGuUke.webp', 'published', 60, NULL, '2026-04-15 18:00:00', '2026-04-22 05:51:02'),
-(40, 1, 4, 'Casio Duro MDV-106', 'casio-duro-mdv-106', 'CAS-DU-040', 2100000.00, 'Đồng hồ lặn giá rẻ cực tốt.', 'products/g7mbgOIKsdxdqC8CGshzhD5xhhF2YC56iAZuCpcW.webp', 'published', 33, NULL, '2026-04-15 18:00:00', '2026-04-22 06:22:48'),
+(40, 1, 4, 'Casio Duro MDV-106', 'casio-duro-mdv-106', 'CAS-DU-040', 2100000.00, 'Đồng hồ lặn giá rẻ cực tốt.', 'products/g7mbgOIKsdxdqC8CGshzhD5xhhF2YC56iAZuCpcW.webp', 'published', 32, NULL, '2026-04-15 18:00:00', '2026-04-26 02:46:45'),
 (41, 1, 5, 'Seiko 5 Sports SRPD55K1', 'seiko-5-sports-srpd55k1', 'SEI-5S-041', 6500000.00, 'Biểu tượng mới của Seiko 5 cơ học.', 'products/fAhw2FEJlJhKE8eOFo0tuLup8OF9P41w2IKPCrQR.webp', 'published', 20, NULL, '2026-04-15 18:00:00', '2026-04-22 05:55:07'),
 (42, 1, 5, 'Seiko Prospex \"Turtle\"', 'seiko-prospex-turtle', 'SEI-PR-042', 12500000.00, 'Đồng hồ lặn chuyên nghiệp.', 'products/t6XnEqyq3fQSqmM2qxHvOtMN0ilnh47AoN201hcy.jpg', 'published', 15, NULL, '2026-04-15 18:00:00', '2026-04-22 05:57:27'),
 (43, 1, 5, 'Seiko Presage Cocktail', 'seiko-presage-cocktail', 'SEI-PRE-043', 14800000.00, 'Mặt số vân tia cực đẹp, lịch lãm.', 'products/Za2IWti9kNxjdpf41Y7preYgVRqi2n0cwd2vun97.webp', 'published', 10, NULL, '2026-04-15 18:00:00', '2026-04-22 05:58:49'),
@@ -420,7 +493,7 @@ INSERT INTO `users` (`id`, `name`, `username`, `email`, `phone`, `shipping_city`
 (1, 'Quản trị viên', 'admin', 'admin@watchstore.local', '0900000000', NULL, NULL, NULL, NULL, '$2y$10$rFg.tLL6/KJ.uZnNitNuiuYcvrSdI7AKphClH5gx76QFUOdch8luC', 'admin', NULL, NULL, NULL, '2026-04-09 01:00:00', '2026-04-09 01:00:00'),
 (2, 'Khách hàng mẫu', 'user', 'user@watchstore.local', '0911111111', 'ho_chi_minh', 'Phường An Khánh', '11 Trần Não, Thủ Đức', 'Giao giờ hành chính', '$2y$10$cxMRuiqCJiIMrXzyl7nRPeWTG.pk2w8hOBeXbHUlfWMC6OwVGVAoS', 'user', NULL, NULL, NULL, '2026-04-09 01:00:00', '2026-04-09 01:00:00'),
 (3, 'admin01', 'admin01', 'admin01@gmail.com', '0383177942', NULL, NULL, NULL, NULL, '$2y$12$1zzBkFzMREAX8bv7XqQx4OPQB4Pg/e/kE9sUPnxZI6roKyOYCTJee', 'admin', NULL, NULL, NULL, '2026-04-14 03:35:33', '2026-04-14 03:35:33'),
-(4, 'user01', 'user01', 'user01@gmail.com', '0383177942', 'ha_noi', NULL, NULL, NULL, '$2y$12$ys2y6lJlmbiL4iiIiqDlcOKrxSpM9b2Q4Os0TM44tylK3r6gcuM62', 'user', NULL, 'Kk4NRWQlubqIbebxFUsi0RPMAiss1ON3wUpYNLVVv49gFWtOZh96Ixi3Ub14', NULL, '2026-04-14 03:41:40', '2026-04-22 04:46:59'),
+(4, 'user01', 'user01', 'user01@gmail.com', '0383177942', 'ha_noi', NULL, NULL, NULL, '$2y$12$ys2y6lJlmbiL4iiIiqDlcOKrxSpM9b2Q4Os0TM44tylK3r6gcuM62', 'user', NULL, 'Ld6QBut26MUR80hjGlIbXRoo8yira9BfmRNtCrxGHAEhglj2jktpEp8MS0uD', NULL, '2026-04-14 03:41:40', '2026-04-22 04:46:59'),
 (5, 'user02', 'user02', 'user02@gmail.com', '0383177943', NULL, NULL, NULL, NULL, '$2y$12$N6rlsTRHVY0LLPeUsgRYA.Pf151vwTCUDggqaid9PD6eGAOLvmT3.', 'user', NULL, NULL, NULL, '2026-04-21 00:49:12', '2026-04-21 00:49:12');
 
 --
@@ -484,6 +557,13 @@ ALTER TABLE `migrations`
   ADD PRIMARY KEY (`id`);
 
 --
+-- Indexes for table `notifications`
+--
+ALTER TABLE `notifications`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `notifications_user_id_foreign` (`user_id`);
+
+--
 -- Indexes for table `orders`
 --
 ALTER TABLE `orders`
@@ -545,7 +625,7 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `banners`
 --
 ALTER TABLE `banners`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `brands`
@@ -557,13 +637,13 @@ ALTER TABLE `brands`
 -- AUTO_INCREMENT for table `carts`
 --
 ALTER TABLE `carts`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
 
 --
 -- AUTO_INCREMENT for table `cart_items`
 --
 ALTER TABLE `cart_items`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
 
 --
 -- AUTO_INCREMENT for table `categories`
@@ -581,19 +661,25 @@ ALTER TABLE `customers`
 -- AUTO_INCREMENT for table `migrations`
 --
 ALTER TABLE `migrations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+
+--
+-- AUTO_INCREMENT for table `notifications`
+--
+ALTER TABLE `notifications`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT for table `orders`
 --
 ALTER TABLE `orders`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
 
 --
 -- AUTO_INCREMENT for table `order_items`
 --
 ALTER TABLE `order_items`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
 
 --
 -- AUTO_INCREMENT for table `products`
@@ -636,6 +722,12 @@ ALTER TABLE `cart_items`
 --
 ALTER TABLE `customers`
   ADD CONSTRAINT `customers_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+--
+-- Constraints for table `notifications`
+--
+ALTER TABLE `notifications`
+  ADD CONSTRAINT `notifications_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `orders`

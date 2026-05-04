@@ -8,9 +8,11 @@ class Banner extends Model
 {
     protected $fillable = [
         'image_path',
+        'video_path',
         'alt_text',
         'title',
         'subtitle',
+        'description',
         'link_url',
         'order',
         'is_active',
